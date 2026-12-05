@@ -49,7 +49,7 @@ function savedPanels() {
   return {};
 }
 
-const PLUGIN_IDS = ["git", "github", "vitals"];
+const PLUGIN_IDS = ["git", "github", "vitals", "docker"];
 function enableRestore() {
   if (shared("layout") !== "omarchy") return;
   const panels = shared("workspace.panels");
@@ -182,7 +182,7 @@ export default class Tabs extends View {
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
     enableRestore();
-    const enabled = shared("workspace.panels") ?? ["files", "changes", "git", "github", "vitals"];
+    const enabled = shared("workspace.panels") ?? ["files", "changes", "git", "github", "vitals", "docker"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -194,7 +194,7 @@ export default class Tabs extends View {
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
     const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
-    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "git" || panel === "github" || panel === "vitals").length * 32;
+    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "git" || panel === "github" || panel === "vitals" || panel === "docker").length * 32;
     const panelLabels = false;
     const panelIcons = true;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -285,6 +285,7 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("git"), el => el.child(panelButton("git", "Git", "mods/workspace-chrome/git-branch.svg")))
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/icon-tabs/github.svg")))
         .when(panelIcons && enabled.includes("vitals"), el => el.child(panelButton("vitals", "Vitals", "mods/icon-tabs/vitals.svg")))
+        .when(panelIcons && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/icon-tabs/docker.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

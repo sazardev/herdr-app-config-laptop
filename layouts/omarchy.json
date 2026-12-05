@@ -1,6 +1,5 @@
 {
   "id": "root",
-  "title": "Omarchy",
   "cloned_from": {
     "name": "main",
     "version": "0.1.20"
@@ -247,8 +246,7 @@
               },
               "min": 90
             }
-          ],
-          "divider": null
+          ]
         },
         {
           "id": "sidebar-footer",
@@ -315,7 +313,7 @@
                         "color": "accent"
                       },
                       "focus_lone": false,
-                      "veil": 0.15,
+                      "veil": 0.15000000596046448,
                       "gap": 1,
                       "lone": true
                     }
@@ -370,6 +368,16 @@
                           "content": {
                             "mod": "vitals"
                           }
+                        },
+                        {
+                          "id": "docker",
+                          "type": "block",
+                          "content": {
+                            "mod": "docker",
+                            "props": {
+                              "bare": true
+                            }
+                          }
                         }
                       ],
                       "active": "files"
@@ -396,8 +404,7 @@
                   11
                 ],
                 "outside": "chrome"
-              },
-              "divider": null
+              }
             },
             {
               "id": "sheet-right-margin",
@@ -420,8 +427,19 @@
         }
       ],
       "resizable": false
+    },
+    {
+      "id": "bcb3997255c4bbec838b30141309d66fe",
+      "type": "block",
+      "content": {
+        "mod": "docker"
+      },
+      "size": {
+        "px": 360
+      }
     }
   ],
+  "title": "Omarchy",
   "background": "chrome",
   "terminal_padding": [
     6,
