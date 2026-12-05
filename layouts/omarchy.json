@@ -380,7 +380,7 @@
                           }
                         }
                       ],
-                      "active": "files"
+                      "active": "docker"
                     }
                   ],
                   "size": {
