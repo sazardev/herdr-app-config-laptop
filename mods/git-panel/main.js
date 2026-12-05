@@ -366,13 +366,13 @@ export default class Git extends View {
       const id = `${f.kind}\0${f.path}`, parts = f.path.split("/"), name = parts.pop(), hover = this.hoverFile === id, open = this.openDiff === id;
       const armed = this.armed === id;
       const actions = f.kind === "staged"
-        ? [this.iconBtn(`u-${id}`, "−", "Unstage", t, (cx) => this.unstage([f.path], cx))]
+        ? [this.iconBtn(`u-${id}`, svg("mods/workspace-chrome/minus.svg").size(13), "Unstage", t, (cx) => this.unstage([f.path], cx))]
         : [armed
             ? div().id(`d-${id}`).px(6).h(20).flex().items_center().rounded(4).bg(t.ansi1).text_color(t.background).text_size(11).cursor_pointer()
                 .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
                 .on_click((_e, cx) => { cx.stop_propagation(); this.discard(f, cx); }).child(f.untracked ? "Delete?" : "Discard?")
-            : this.iconBtn(`d-${id}`, "↺", "Discard", t, (cx) => { this.armed = id; cx.notify(); }),
-           this.iconBtn(`s-${id}`, "+", "Stage", t, (cx) => this.stage([f.path], cx))];
+            : this.iconBtn(`d-${id}`, svg("mods/workspace-chrome/undo.svg").size(13), "Discard", t, (cx) => { this.armed = id; cx.notify(); }),
+           this.iconBtn(`s-${id}`, svg("mods/workspace-chrome/plus.svg").size(13), "Stage", t, (cx) => this.stage([f.path], cx))];
       return v_flex()
         .child(h_flex().id(`f-${id}`).h(24).pl(22).pr(10).gap(6).items_center().text_size(12).cursor_pointer()
           .when(open, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
@@ -453,7 +453,7 @@ export default class Git extends View {
           .child(div().flex_1())
           .when(Boolean(this.loading || this.prLoading || this.busy), (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.dim).spin(900)))
           .child(this.iconBtn("git-refresh", svg("mods/workspace-chrome/refresh.svg").size(13).text_color(t.muted), "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
-          .child(this.iconBtn("git-close", "×", "Hide", t, () => run("layout.hide", { id: "panel" }))))
+          .child(this.iconBtn("git-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide", t, () => run("layout.hide", { id: "panel" }))))
         .when(Boolean(this.root), (e) => e
           .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).border_1().border_color(this.typing ? t.accent : t.input).bg(t.canvas)
             .cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(12).text_color(t.foreground)))
@@ -467,16 +467,16 @@ export default class Git extends View {
               .child(this.busy && this.busy !== "Commit" && ["Sync", "Pull", "Push", "Publish"].includes(this.busy) ? `${this.busy}…` : syncLabel)))))
         .when(Boolean(this.root) && Boolean(this.upstream), (e) => e.child(div().text_size(10).text_color(t.dim).truncate().child(`tracking ${this.upstream}`)))
         .when(Boolean(this.note), (e) => e.child(h_flex().gap(6).items_start().child(div().flex_1().text_size(11).text_color(t.ansi1).child(this.note))
-          .child(this.iconBtn("note-x", "×", "Dismiss", t, (cx) => { this.note = null; cx.notify(); })))))
+          .child(this.iconBtn("note-x", svg("mods/workspace-chrome/x.svg").size(13), "Dismiss", t, (cx) => { this.note = null; cx.notify(); })))))
       // body
       .child(v_flex().id("git-scroll").flex_1().min_h(0).overflow_y_scrollbar()
         .when(!this.root, (e) => e.child(this.empty(this.error || (this.loading ? "Loading…" : "No folder"), t)))
         .when(Boolean(this.root), (e) => e
           .when(staged.length > 0, (e) => e.child(this.section("staged", "Staged Changes", staged.length, t, this.fileRows(staged, t, mono),
-            [this.iconBtn("unstage-all", "−", "Unstage all", t, (cx) => this.unstage(["."], cx))])))
+            [this.iconBtn("unstage-all", svg("mods/workspace-chrome/minus.svg").size(13), "Unstage all", t, (cx) => this.unstage(["."], cx))])))
           .child(this.section("changes", "Changes", unstaged.length, t,
             unstaged.length ? this.fileRows(unstaged, t, mono) : this.empty(staged.length ? "No unstaged changes" : "Working tree clean", t),
-            unstaged.length ? [this.iconBtn("stage-all", "+", "Stage all", t, (cx) => this.stage(["."], cx))] : null))
+            unstaged.length ? [this.iconBtn("stage-all", svg("mods/workspace-chrome/plus.svg").size(13), "Stage all", t, (cx) => this.stage(["."], cx))] : null))
           .child(this.section("prs", "Pull Requests", this.prs ? this.prs.length : null, t, this.prBody(t), null))
           .child(this.section("graph", "Graph", this.graph.filter((r) => r.hash).length, t, this.graphBody(t, mono), null))));
   }
