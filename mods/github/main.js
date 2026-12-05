@@ -493,7 +493,7 @@ export default class GitHub extends View {
   header(t) {
     const p = primer(t), repo = this.repo(), all = this.all(), pinned = Boolean(this.pin()), e = this.entry();
     const [owner, name] = all ? [null, "All repositories"] : repo ? repo.split("/") : [null, "No repository"];
-    return h_flex().flex_none().h(46).px(10).gap(6).items_center().border_b(1).border_color(t.border)
+    return h_flex().flex_none().h(46).px(10).gap(6).items_center()
       .child(h_flex().id("repo-switch").flex_1().min_w(0).h(30).px(8).gap(6).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover))
         .on_click(() => this.openPicker())
         .child(glyph(all ? "repos" : "github", 16, t.foreground))
@@ -526,7 +526,7 @@ export default class GitHub extends View {
   }
 
   search(t) {
-    return h_flex().flex_none().px(10).py(8).gap(6).items_center().border_b(1).border_color(t.border)
+    return h_flex().flex_none().px(10).py(8).gap(6).items_center()
       .child(h_flex().id("filter").flex_1().min_w(0).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(this.typing ? primer(t).link : t.border).cursor_text()
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .child(glyph("search", 14, t.muted)).child(Input.new(this.input).flex_1().h_full().text_size(12.5).text_color(t.foreground)));
