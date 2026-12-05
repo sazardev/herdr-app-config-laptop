@@ -21,7 +21,7 @@ export default class Docker extends View {
     this.error = null;
     this.filter = "all";
     this.search = "";
-    this.dockerAvailable = true;
+    this.dockerAvailable = null;
     this.dockerError = null;
 
     if (checking()) return;
@@ -34,6 +34,7 @@ export default class Docker extends View {
     try {
       const r = await exec("docker", args);
       if (r.exit_code !== 0) throw new Error(r.stderr || r.stdout || "docker command failed");
+      this.dockerAvailable = true;
       return r.stdout;
     } catch (e) {
       const msg = String(e?.message || e);
@@ -164,10 +165,16 @@ export default class Docker extends View {
 
   render(cx) {
     const t = this.t();
+    if (this.dockerAvailable === null) {
+      return v_flex().size_full().items_center().justify_center().gap(8).p(16)
+        .child(div().text_size(13).text_color(t.foreground).child("Docker"))
+        .child(div().text_size(12).text_color(t.dim).child("Checking Docker..."));
+    }
     if (!this.dockerAvailable) {
       return v_flex().size_full().items_center().justify_center().gap(8).p(16)
         .child(div().text_size(13).text_color(t.foreground).child("Docker"))
-        .child(div().text_size(12).text_color(t.dim).text_center().child(this.dockerError || "Docker not available"))
+        .child(div().text_size(12).text_color(t.blocked).text_center().child(this.dockerError || "Docker not available"))
+        .child(div().text_size(11).text_color(t.dim).text_center().child("Run: sudo usermod -aG docker $USER  (then restart)"))
         .child(div().id("docker-retry").px(12).py(6).rounded(6).bg(t.raised).text_size(12).text_color(t.foreground).cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, c) => { this.dockerAvailable = true; this.dockerError = null; this.refresh(c); c.notify(); }).child("Retry"));
     }
 
