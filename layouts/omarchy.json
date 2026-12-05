@@ -427,16 +427,6 @@
         }
       ],
       "resizable": false
-    },
-    {
-      "id": "bcb3997255c4bbec838b30141309d66fe",
-      "type": "block",
-      "content": {
-        "mod": "docker"
-      },
-      "size": {
-        "px": 360
-      }
     }
   ],
   "title": "Omarchy",
