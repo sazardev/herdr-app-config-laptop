@@ -23,6 +23,7 @@ export default class Docker extends View {
     this.search = "";
     this.dockerAvailable = null;
     this.dockerError = null;
+    this._rawError = null;
 
     if (checking()) return;
     this.refresh(cx);
@@ -37,19 +38,18 @@ export default class Docker extends View {
       this.dockerAvailable = true;
       return r.stdout;
     } catch (e) {
-      const msg = String(e?.message || e);
+      const msg = String(e?.message || e).toLowerCase();
+      this.dockerAvailable = false;
       if (msg.includes("command not found") || msg.includes("not found")) {
-        this.dockerAvailable = false;
         this.dockerError = "Docker not found. Install Docker to use this panel.";
-      } else if (msg.includes("permission denied") || msg.includes("Permission denied")) {
-        this.dockerAvailable = false;
-        this.dockerError = "Permission denied. Add your user to the docker group: sudo usermod -aG docker $USER";
-      } else if (msg.includes("Cannot connect") || msg.includes("Is the docker daemon running")) {
-        this.dockerAvailable = false;
+      } else if (msg.includes("permission denied") || msg.includes("permission") || msg.includes("access denied")) {
+        this.dockerError = "Permission denied. Run: sudo usermod -aG docker $USER  (then log out and back in)";
+      } else if (msg.includes("cannot connect") || msg.includes("daemon running") || msg.includes("connection refused") || msg.includes("no such file")) {
         this.dockerError = "Docker daemon not running. Start it with: sudo systemctl start docker";
       } else {
-        this.dockerError = msg;
+        this.dockerError = String(e?.message || e);
       }
+      this._rawError = String(e?.message || e);
       throw e;
     }
   }
@@ -174,6 +174,7 @@ export default class Docker extends View {
       return v_flex().size_full().items_center().justify_center().gap(8).p(16)
         .child(div().text_size(13).text_color(t.foreground).child("Docker"))
         .child(div().text_size(12).text_color(t.blocked).text_center().child(this.dockerError || "Docker not available"))
+        .child(div().text_size(10).text_color(t.dim).text_center().child("Error: " + (this._rawError || "")))
         .child(div().text_size(11).text_color(t.dim).text_center().child("Run: sudo usermod -aG docker $USER  (then restart)"))
         .child(div().id("docker-retry").px(12).py(6).rounded(6).bg(t.raised).text_size(12).text_color(t.foreground).cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, c) => { this.dockerAvailable = true; this.dockerError = null; this.refresh(c); c.notify(); }).child("Retry"));
     }
