@@ -167,7 +167,7 @@ export default class Docker extends View {
     if (!this.dockerAvailable) {
       return v_flex().size_full().items_center().justify_center().gap(8).p(16)
         .child(div().text_size(13).text_color(t.foreground).child("Docker"))
-        .child(div().text_size(12).text_color(t.dim).text_align("center").child(this.dockerError || "Docker not available"))
+        .child(div().text_size(12).text_color(t.dim).text_center().child(this.dockerError || "Docker not available"))
         .child(div().id("docker-retry").px(12).py(6).rounded(6).bg(t.raised).text_size(12).text_color(t.foreground).cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, c) => { this.dockerAvailable = true; this.dockerError = null; this.refresh(c); c.notify(); }).child("Retry"));
     }
 
@@ -290,7 +290,9 @@ export default class Docker extends View {
       detailRows.push(v_flex().flex_none().px(8).py(4).gap(1).bg(t.canvas).rounded(6).max_h(300).overflow_y_scrollbar().mode("hover")
         .children((this.logs.length ? this.logs : ["(no logs)"]).map((line, i) =>
           div().id(`log-${i}`).text_size(10).text_color(t.foreground).font_family("monospace")
-            .style("white-space", logStyle).child(line || " "))));
+            .when(this.logsWrap, (el) => el.whitespace_normal())
+            .when(!this.logsWrap, (el) => el.whitespace_nowrap())
+            .child(line || " "))));
     } else if (this.detailTab === "env") {
       const envs = this.detail?.Config?.Env || [];
       if (envs.length === 0) {
@@ -302,7 +304,7 @@ export default class Docker extends View {
           const val = idx >= 0 ? env.slice(idx + 1) : "";
           detailRows.push(h_flex().flex_none().px(8).py(2).gap(6).items_start()
             .child(div().flex_none().text_size(10).font_semibold().text_color(t.accent).child(key))
-            .child(div().flex_1().min_w(0).text_size(10).text_color(t.foreground).style("word-break", "break-all").child(val)));
+            .child(div().flex_1().min_w(0).text_size(10).text_color(t.foreground).child(val)));
         }
       }
     } else if (this.detailTab === "config") {
@@ -410,8 +412,8 @@ export default class Docker extends View {
       .child(div().text_size(11).text_color(t.muted).child(`${this.images.length} images`))
       .child(div().flex_1())
       .child(this.actBtn("img-pull", svg("mods/workspace-chrome/plus.svg").size(12), "Pull", t.ansi2, t, (cx) => {
-        const img = prompt("Image to pull:");
-        if (img) this.doAction(cx, "Pull", img, ["pull", img]);
+        this.error = "Use terminal: docker pull <image>";
+        cx.notify();
       })));
     for (const img of this.images) {
       const name = (img.Repository || "<none>") + ":" + (img.Tag || "<none>");
