@@ -1,0 +1,12 @@
+{
+  "zoom": 1,
+  "sounds": {
+    "enabled": true
+  },
+  "minimum_contrast": 1,
+  "layouts": {
+    "omarchy": {
+      "pane_gaps": "4"
+    }
+  }
+}
