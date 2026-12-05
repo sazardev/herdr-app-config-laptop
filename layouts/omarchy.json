@@ -309,13 +309,6 @@
                   "content": {
                     "tab": "active",
                     "pane": {
-                      "header": {
-                        "content": {
-                          "mod": "sheet-pane"
-                        },
-                        "height": 32,
-                        "program_background": true
-                      },
                       "background": "background",
                       "focus": {
                         "width": 1,
