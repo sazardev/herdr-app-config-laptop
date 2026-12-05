@@ -1,6 +1,6 @@
 // Vitals: CPU, memory, disk, battery, network and machine status in the side
 // panel. One cheap shell read per sample; it pauses while the page is hidden.
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, checking, run, machines } from "herdr";
 
@@ -185,7 +185,7 @@ export default class Vitals extends View {
       .child(div().text_size(13).font_medium().child("Vitals"))
       .child(div().text_size(11).text_color(t.muted).truncate().child(s?.host ?? "…"))
       .child(div().flex_1())
-      .child(iconButton("vitals-refresh", "↻", "Refresh", (_e, cx) => this.sample(cx)))
+      .child(iconButton("vitals-refresh", svg("mods/workspace-chrome/refresh.svg").size(13).text_color(t.muted), "Refresh", (_e, cx) => this.sample(cx)))
       .child(iconButton("vitals-close", "×", "Hide", () => run("layout.hide", { id: PANEL })));
 
     const body = v_flex().id("vitals-body").flex_1().min_h(0).overflow_y_scrollbar().px(16).py(12).gap(14)

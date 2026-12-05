@@ -452,7 +452,7 @@ export default class Git extends View {
           .when(Boolean(this.root), (e) => e.child(div().px(5).rounded(4).bg(t.raised).text_size(11).text_color(t.accent).max_w(180).truncate().child(this.branch)))
           .child(div().flex_1())
           .when(Boolean(this.loading || this.prLoading || this.busy), (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.dim).spin(900)))
-          .child(this.iconBtn("git-refresh", "↻", "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
+          .child(this.iconBtn("git-refresh", svg("mods/workspace-chrome/refresh.svg").size(13).text_color(t.muted), "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
           .child(this.iconBtn("git-close", "×", "Hide", t, () => run("layout.hide", { id: "panel" }))))
         .when(Boolean(this.root), (e) => e
           .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).border_1().border_color(this.typing ? t.accent : t.input).bg(t.canvas)
