@@ -3,8 +3,10 @@
 ## Unreleased
 
 - App bar switches in Settings > Look (from the Omarchy layout's options):
-  show the panel buttons, the window buttons. The chevron still folds the
-  panel strip.
+  show the panel buttons, the window buttons, and **one switch per panel
+  button** (Files, Changes, Git, GitHub, Vitals, Docker, Cloudflare, Ports,
+  Repos, Deploys, Docker Pro, Audio, Tailscale, Disk). The chevron still folds
+  the panel strip.
 - Ports: sort chips in the header (`port` / `name`), remembered.
 - Disk: copy the current path and open a terminal in it, from the Folders
   heading.

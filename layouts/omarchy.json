@@ -196,7 +196,77 @@
     "appbar_panel_buttons": {
       "kind": "switch",
       "label": "Panel buttons in the app bar",
-      "description": "The panel icons on the right of the tab bar (the chevron still folds them).",
+      "description": "All of them at once; each one has its own switch below.",
+      "default": true
+    },
+    "appbar_files": {
+      "kind": "switch",
+      "label": "Panel: Files",
+      "default": true
+    },
+    "appbar_changes": {
+      "kind": "switch",
+      "label": "Panel: Changes",
+      "default": true
+    },
+    "appbar_git": {
+      "kind": "switch",
+      "label": "Panel: Git",
+      "default": true
+    },
+    "appbar_github": {
+      "kind": "switch",
+      "label": "Panel: GitHub",
+      "default": true
+    },
+    "appbar_vitals": {
+      "kind": "switch",
+      "label": "Panel: Vitals",
+      "default": true
+    },
+    "appbar_docker": {
+      "kind": "switch",
+      "label": "Panel: Docker",
+      "default": true
+    },
+    "appbar_cloudflare": {
+      "kind": "switch",
+      "label": "Panel: Cloudflare",
+      "default": true
+    },
+    "appbar_ports": {
+      "kind": "switch",
+      "label": "Panel: Ports",
+      "default": true
+    },
+    "appbar_repo_health": {
+      "kind": "switch",
+      "label": "Panel: Repos",
+      "default": true
+    },
+    "appbar_cf_deploys": {
+      "kind": "switch",
+      "label": "Panel: Deploys",
+      "default": true
+    },
+    "appbar_docker_pro": {
+      "kind": "switch",
+      "label": "Panel: Docker Pro",
+      "default": true
+    },
+    "appbar_audio": {
+      "kind": "switch",
+      "label": "Panel: Audio",
+      "default": true
+    },
+    "appbar_tailscale": {
+      "kind": "switch",
+      "label": "Panel: Tailscale",
+      "default": true
+    },
+    "appbar_disk": {
+      "kind": "switch",
+      "label": "Panel: Disk",
       "default": true
     },
     "appbar_window_buttons": {
