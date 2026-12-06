@@ -6,6 +6,10 @@
   shown and it is the stack's active child; overlays count as shown), and
   Ports, Repo health, Disk, Tailscale and Audio skip the redraw when their
   command output is unchanged. The Disk folder cache is capped at 16 folders.
+- More speed: Docker only samples `stats` (about a second) when the containers
+  view is open and something runs, and `system df` every fifth round; Repo
+  health reads each repo with two git calls instead of four
+  (`status --porcelain=v2 --branch`).
 - **App bar options** popup (`appbar-settings`): real radio groups (Show /
   Hide) for every app bar button, writing the same layout options as
   Settings > Look. Opened by right-clicking the fold chevron or from the

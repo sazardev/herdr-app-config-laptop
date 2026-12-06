@@ -22,19 +22,21 @@ const SECTIONS = [
   ["networks", "Networks"],
 ];
 
-// One shell round for everything: the daemon check first, then tagged JSON.
-const SCRIPT = `if ! docker info >/dev/null 2>&1; then
+// One shell round: the daemon check first, then tagged JSON. `stats` (about a
+// second) only runs when the containers view is open and something runs;
+// `system df` only every few rounds.
+const script = (withStats, withDf) => `if ! docker info >/dev/null 2>&1; then
   printf '@@error\\n'
   docker info 2>&1 | head -n 2
   exit 0
 fi
 printf '@@version\\n'; docker version --format '{{.Server.Version}}' 2>/dev/null
 printf '@@ps\\n'; docker ps -a --format '{{json .}}' 2>/dev/null
-printf '@@stats\\n'; docker stats --no-stream --format '{{json .}}' 2>/dev/null
+printf '@@stats\\n'; ${withStats ? "if docker ps -q 2>/dev/null | head -n 1 | grep -q .; then docker stats --no-stream --format '{{json .}}' 2>/dev/null; fi" : "true"}
 printf '@@images\\n'; docker images --format '{{json .}}' 2>/dev/null
 printf '@@volumes\\n'; docker volume ls --format '{{json .}}' 2>/dev/null
 printf '@@networks\\n'; docker network ls --format '{{json .}}' 2>/dev/null
-printf '@@df\\n'; docker system df --format '{{json .}}' 2>/dev/null`;
+printf '@@df\\n'; ${withDf ? "docker system df --format '{{json .}}' 2>/dev/null" : "true"}`;
 
 // The detail round: inspect plus the last `tail` log lines, colors and all.
 const detailScript = (tail) => `printf '@@inspect\\n'; docker inspect "$1" 2>/dev/null
@@ -119,28 +121,34 @@ export default class DockerPro extends View {
   load(cx) {
     if (this.loading) return;
     this.loading = true;
+    // Stats are the slow part: only for the containers view, and df now and then.
+    const withStats = this.section === "containers";
+    const withDf = ((this.dfTick = (this.dfTick ?? 4) + 1) % 5) === 0;
     cx.spawn(async (cx) => {
       try {
-        const r = await exec("sh", ["-c", SCRIPT], { timeout: 60000 });
+        const r = await exec("sh", ["-c", script(withStats, withDf)], { timeout: 60000 });
         const sec = sections(r.stdout);
         if (sec.error) throw new Error(sec.error.join(" ").trim() || "Docker is not answering");
         const containers = jsonLines(sec.ps);
         const stats = new Map(jsonLines(sec.stats).map((s) => [s.Name, s]));
+        const before = new Map((this.data?.containers ?? []).map((c) => [c.ID, c._stats]));
         for (const c of containers) {
-          c._stats = stats.get(c.Names) ?? null;
-          if (c.State !== "running" || !c._stats) continue;
+          // Keep the last reading when this round skipped stats.
+          c._stats = stats.get(c.Names) ?? before.get(c.ID) ?? null;
+          if (c.State !== "running" || !stats.has(c.Names)) continue;
           const cpu = parseFloat(c._stats.CPUPerc) || 0;
           const h = this.history[c.Names] ?? (this.history[c.Names] = []);
           h.push(cpu);
           if (h.length > HISTORY) h.shift();
         }
+        const df = jsonLines(sec.df);
         this.data = {
-          version: (sec.version ?? [])[0] ?? "",
+          version: (sec.version ?? [])[0] || this.data?.version || "",
           containers,
           images: jsonLines(sec.images),
           volumes: jsonLines(sec.volumes),
           networks: jsonLines(sec.networks),
-          df: jsonLines(sec.df),
+          df: df.length ? df : this.data?.df ?? [],
         };
         this.updatedAt = Date.now();
         this.error = null;

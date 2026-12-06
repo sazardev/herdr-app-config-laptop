@@ -10,16 +10,19 @@ import { head, iconButton, empty, loading, errorBox, body, foot, searchField, ma
 
 const POLL = 60000;
 
-// One git read per repo, every value tagged so the parser never guesses:
-// B branch, C ahead<TAB>behind, D dirty files, T last commit time.
+// Two git reads per repo instead of four: `status --porcelain=v2 --branch`
+// carries the branch, ahead/behind and the changed-file count in one call,
+// and one log for the last commit time. Values stay tagged (B/C/D/T).
 const SCAN = `root="$1"
 [ -d "$root" ] || exit 0
 for d in "$root"/*/; do
   [ -e "$d/.git" ] || continue
   printf '@@%s\\n' "$d"
-  printf 'B %s\\n' "$(git -C "$d" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
-  printf 'C %s\\n' "$(git -C "$d" rev-list --left-right --count 'HEAD...@{upstream}' 2>/dev/null || printf '0\\t0')"
-  printf 'D %s\\n' "$(git -C "$d" status --porcelain 2>/dev/null | wc -l)"
+  git -C "$d" status --porcelain=v2 --branch 2>/dev/null | awk '
+    /^# branch.head / { b = $3 }
+    /^# branch.ab / { a = substr($3, 2); c = substr($4, 2) }
+    /^[12u?]/ { n++ }
+    END { printf "B %s\\nC %s %s\\nD %d\\n", (b == "" ? "?" : b), a + 0, c + 0, n }'
   printf 'T %s\\n' "$(git -C "$d" log -1 --format=%ct 2>/dev/null || echo 0)"
 done`;
 
