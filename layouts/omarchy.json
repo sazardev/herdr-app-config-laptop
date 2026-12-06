@@ -308,10 +308,6 @@
                     "tab": "active",
                     "pane": {
                       "background": "background",
-                      "focus": {
-                        "width": 1,
-                        "color": "accent"
-                      },
                       "focus_lone": false,
                       "veil": 0.15000000596046448,
                       "gap": 1,
@@ -378,6 +374,62 @@
                               "bare": true
                             }
                           }
+                        },
+                        {
+                          "id": "cloudflare",
+                          "type": "block",
+                          "content": {
+                            "mod": "cloudflare"
+                          }
+                        },
+                        {
+                          "id": "ports",
+                          "type": "block",
+                          "content": {
+                            "mod": "ports"
+                          }
+                        },
+                        {
+                          "id": "repo-health",
+                          "type": "block",
+                          "content": {
+                            "mod": "repo-health"
+                          }
+                        },
+                        {
+                          "id": "cf-deploys",
+                          "type": "block",
+                          "content": {
+                            "mod": "cf-deploys"
+                          }
+                        },
+                        {
+                          "id": "docker-pro",
+                          "type": "block",
+                          "content": {
+                            "mod": "docker-pro"
+                          }
+                        },
+                        {
+                          "id": "audio",
+                          "type": "block",
+                          "content": {
+                            "mod": "audio"
+                          }
+                        },
+                        {
+                          "id": "tailscale",
+                          "type": "block",
+                          "content": {
+                            "mod": "tailscale"
+                          }
+                        },
+                        {
+                          "id": "disk",
+                          "type": "block",
+                          "content": {
+                            "mod": "disk"
+                          }
                         }
                       ],
                       "active": "docker"
@@ -432,8 +484,8 @@
   "title": "Omarchy",
   "background": "chrome",
   "terminal_padding": [
-    6,
-    18
+    2,
+    4
   ],
   "titlebar": "none",
   "traffic_lights": [

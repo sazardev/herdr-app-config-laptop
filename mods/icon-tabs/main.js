@@ -49,7 +49,7 @@ function savedPanels() {
   return {};
 }
 
-const PLUGIN_IDS = ["git", "github", "vitals", "docker"];
+const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk"];
 function enableRestore() {
   if (shared("layout") !== "omarchy") return;
   const panels = shared("workspace.panels");
@@ -194,7 +194,7 @@ export default class Tabs extends View {
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
     const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
-    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "git" || panel === "github" || panel === "vitals" || panel === "docker").length * 32;
+    const iconWidths = enabled.filter(panel => ["files", "changes", "git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk"].includes(panel)).length * 32;
     const panelLabels = false;
     const panelIcons = true;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -286,6 +286,14 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/icon-tabs/github.svg")))
         .when(panelIcons && enabled.includes("vitals"), el => el.child(panelButton("vitals", "Vitals", "mods/icon-tabs/vitals.svg")))
         .when(panelIcons && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/icon-tabs/docker.svg")))
+        .when(panelIcons && enabled.includes("cloudflare"), el => el.child(panelButton("cloudflare", "Cloudflare", "mods/cloudflare/cloud.svg")))
+        .when(panelIcons && enabled.includes("ports"), el => el.child(panelButton("ports", "Ports", "mods/ports/icon.svg")))
+        .when(panelIcons && enabled.includes("repo-health"), el => el.child(panelButton("repo-health", "Repos", "mods/repo-health/icon.svg")))
+        .when(panelIcons && enabled.includes("cf-deploys"), el => el.child(panelButton("cf-deploys", "Deploys", "mods/cf-deploys/icon.svg")))
+        .when(panelIcons && enabled.includes("docker-pro"), el => el.child(panelButton("docker-pro", "Docker Pro", "mods/docker-pro/icon.svg")))
+        .when(panelIcons && enabled.includes("audio"), el => el.child(panelButton("audio", "Audio", "mods/audio/icon.svg")))
+        .when(panelIcons && enabled.includes("tailscale"), el => el.child(panelButton("tailscale", "Tailscale", "mods/tailscale/icon.svg")))
+        .when(panelIcons && enabled.includes("disk"), el => el.child(panelButton("disk", "Disk", "mods/disk/icon.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))
