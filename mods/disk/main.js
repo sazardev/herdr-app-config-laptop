@@ -4,8 +4,8 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
-import { exec, home, theme, checking, window, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
+import { exec, home, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
+import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, chip, NARROW, size } from "./ui.js";
 
 const POLL = 60000;
 const MAX_ENTRIES = 400;
@@ -288,7 +288,11 @@ export default class Disk extends View {
     return v_flex().gap(1)
       .child(section(t, "Folders",
         current ? `${entries.length} items · ${fmtSize(current.total)}` : "",
-        iconButton(t, "disk-rescan", svg("mods/workspace-chrome/refresh.svg").size(12), "Scan again", (_e, cx) => this.ensureScan(cx, true), scanning)))
+        h_flex().gap(2).items_center()
+          .child(chip(t, "disk-copy-path", "copy", (_e, cx) => this.copy(this.path, cx)))
+          .child(iconButton(t, "disk-terminal", svg("mods/workspace-chrome/terminal.svg").size(12), "Terminal here",
+            () => run("terminal.open", { folder: this.path })))
+          .child(iconButton(t, "disk-rescan", svg("mods/workspace-chrome/refresh.svg").size(12), "Scan again", (_e, cx) => this.ensureScan(cx, true), scanning))))
       .child(this.breadcrumb(t, cx))
       .when(Boolean(current), (el) => el.child(searchField(t, this.search)))
       .when(Boolean(this.scanError), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.blocked).child(this.scanError)))

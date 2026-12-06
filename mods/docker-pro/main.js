@@ -360,12 +360,17 @@ export default class DockerPro extends View {
     const d = this.detail;
     const info = d && d.Id === c.ID || d?.Id?.startsWith(c.ID) ? d : null;
     const running = c.State === "running";
+    const paused = c.State === "paused";
+    const up = running || paused;
     const lines = (this.logs ?? []).slice(-40);
     const stop = (_e, cx) => cx.stop_propagation();
     return v_flex().id(`dp-x-${c.ID}`).pl(15).pr(8).pb(5).gap(4)
       .child(h_flex().gap(4).items_center()
-        .child(this.actionButton(t, c.ID, running ? "stop" : "start", running ? "Stop" : "Start", true, cx))
-        .when(running, (el) => el.child(this.actionButton(t, c.ID, "restart", "Restart", true, cx)))
+        .when(up, (el) => el.child(this.actionButton(t, c.ID, "stop", "Stop", true, cx)))
+        .when(!up, (el) => el.child(this.actionButton(t, c.ID, "start", "Start", true, cx)))
+        .when(up, (el) => el.child(this.actionButton(t, c.ID, "restart", "Restart", true, cx)))
+        .when(running, (el) => el.child(this.actionButton(t, c.ID, "pause", "Pause", true, cx)))
+        .when(paused, (el) => el.child(this.actionButton(t, c.ID, "unpause", "Unpause", true, cx)))
         .when(running, (el) => el.child(h_flex().id(`dp-shell-${c.ID}`).h(20).px(5).flex_none().items_center().rounded(4)
           .text_size(10.5).bg(t.hover).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.selected).text_color(t.foreground))
           .tooltip("Open a terminal inside this container (docker exec)")
@@ -391,6 +396,7 @@ export default class DockerPro extends View {
         .when(!running, (el) => el.child(this.metric(t, "Exit code", String(info.State?.ExitCode ?? ""), (info.State?.ExitCode ?? 0) ? t.ansi1 : t.muted)))
         .child(this.metric(t, "Mounts", String(info.Mounts?.length ?? 0)))
         .child(this.copyMetric(t, "net", "Networks", Object.keys(info.NetworkSettings?.Networks ?? {}).join(", ")))
+        .child(this.copyMetric(t, "id", "ID", c.ID))
         .child(this.metric(t, "Env vars", String(info.Config?.Env?.length ?? 0))))
       .when(Boolean(this.logs), (el) => el.child(v_flex().id(`dp-logs-${c.ID}`).mt(2).gap(0)
         .child(h_flex().h(18).gap(4).items_center()

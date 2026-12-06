@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, chip, NARROW, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -50,6 +50,7 @@ export default class Ports extends View {
     this.copied = null;
     this.width = 368;
     this.filter = "";
+    this.sort = localStorage.getItem("ports.sort") ?? "port"; // port | name
     this.search = InputState.new({ placeholder: "Filter ports or processes…" });
     this.search.on("change", (_e, cx) => {
       this.filter = this.search.value();
@@ -123,6 +124,13 @@ export default class Ports extends View {
     cx.notify();
   }
 
+  setSort(sort, cx) {
+    if (this.sort === sort) return;
+    this.sort = sort;
+    localStorage.setItem("ports.sort", sort);
+    cx.notify();
+  }
+
   killControl(t, row, cx) {
     if (!row.pid) return div().w(16).flex_none();
     const armed = this.armed?.pid === row.pid;
@@ -163,7 +171,9 @@ export default class Ports extends View {
     } else if (!this.rows) {
       list.child(loading(t, "Reading listening sockets…"));
     } else {
-      const shown = this.rows.filter((r) => matches(this.filter, r.name, r.port, [...r.addrs].join(" ")));
+      const shown = this.rows
+        .filter((r) => matches(this.filter, r.name, r.port, [...r.addrs].join(" ")))
+        .sort((a, b) => this.sort === "name" ? a.name.localeCompare(b.name) || a.port - b.port : a.port - b.port || a.name.localeCompare(b.name));
       list
         .when(Boolean(this.note), (el) => el.child(div().px(8).py(2).text_size(11).text_color(t.blocked).child(this.note)))
         .when(this.rows.length === 0, (el) => el.child(empty(t, "Nothing is listening.")))
@@ -181,6 +191,8 @@ export default class Ports extends View {
         title: "Ports",
         aside: this.rows ? String(this.rows.length) : "",
         buttons: [
+          chip(t, "ports-sort-port", "port", (_e, cx) => this.setSort("port", cx), this.sort === "port"),
+          chip(t, "ports-sort-name", "name", (_e, cx) => this.setSort("name", cx), this.sort === "name"),
           iconButton(t, "ports-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
         ],
       }))

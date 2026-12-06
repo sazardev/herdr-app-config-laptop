@@ -50,6 +50,7 @@ export default class Cloudflare extends View {
     this.saved = false;
     this.ready = false;
     this.updatedAt = null;
+    this.copied = null;
     this.generation = 0;
     this.focused = null;
     this.width = 368;
@@ -168,9 +169,26 @@ export default class Cloudflare extends View {
     return kitMetric(t, label, value, color);
   }
 
-  row(t, id, on_click) {
+  row(t, id, on_click, on_right) {
     return h_flex().id(id).h(28).flex_none().px(8).gap(8).items_center().rounded(7)
-      .cursor_pointer().hover((s) => s.bg(t.hover)).on_click(on_click);
+      .cursor_pointer().hover((s) => s.bg(t.hover)).on_click(on_click)
+      .when(Boolean(on_right), (el) => el.tooltip("Right-click to copy the name")
+        .on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          on_right(cx);
+        }));
+  }
+
+  // Right-click a row to copy its name; the footer says so for a moment.
+  copy(text, cx) {
+    cx.write_to_clipboard(text);
+    this.copied = true;
+    cx.timer.after(1200, (cx) => {
+      if (!this.copied) return;
+      this.copied = null;
+      cx.notify();
+    });
+    cx.notify();
   }
 
   emptyNote(t, text) {
@@ -282,7 +300,8 @@ export default class Cloudflare extends View {
       .children(this.unavailable(t, "workerStats"))
       .children(rows.map((r) =>
         this.row(t, `cf-worker-${r.name}`, () =>
-          openUrl(`https://dash.cloudflare.com/${d.accountId}/workers/services/view/${encodeURIComponent(r.name)}`))
+          openUrl(`https://dash.cloudflare.com/${d.accountId}/workers/services/view/${encodeURIComponent(r.name)}`),
+          (cx) => this.copy(r.name, cx))
           .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(r.name))
           .when(!narrow, (el) => el.child(div().w(40).flex_none().h(4).rounded(2).bg(t.border).overflow_hidden()
             .child(div().h_full().w(`${Math.round((r.requests / max) * 100)}%`).rounded(2).bg(t.accent))))
@@ -316,7 +335,8 @@ export default class Cloudflare extends View {
       .children(d.r2.map((b) => {
         const s = stats[b.name];
         return this.row(t, `cf-r2-${b.name}`, () =>
-          openUrl(`https://dash.cloudflare.com/${d.accountId}/r2/default/buckets/${encodeURIComponent(b.name)}`))
+          openUrl(`https://dash.cloudflare.com/${d.accountId}/r2/default/buckets/${encodeURIComponent(b.name)}`),
+          (cx) => this.copy(b.name, cx))
           .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(b.name))
           .child(div().flex_none().text_size(11).text_color(t.dim).child(s ? `${fmtNum(s.objects)} obj` : ""))
           .child(div().flex_none().text_size(11.5).text_color(t.muted).child(s ? fmtBytes(s.bytes) : "–"));
@@ -349,7 +369,8 @@ export default class Cloudflare extends View {
       .child(this.heading(t, "KV", String(d.kv.length)))
       .children(this.unavailable(t, "kv"))
       .children(d.kv.map((ns) =>
-        this.row(t, `cf-kv-${ns.id}`, () => openUrl(`https://dash.cloudflare.com/${d.accountId}/workers/kv/namespaces/${ns.id}`))
+        this.row(t, `cf-kv-${ns.id}`, () => openUrl(`https://dash.cloudflare.com/${d.accountId}/workers/kv/namespaces/${ns.id}`),
+          (cx) => this.copy(ns.title, cx))
           .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(ns.title))
           .child(div().flex_none().text_size(10.5).text_color(t.dim).child(ns.id.slice(0, 8)))));
   }
@@ -360,7 +381,8 @@ export default class Cloudflare extends View {
       .child(this.heading(t, "Vectorize", String(d.vectorize.length)))
       .children(this.unavailable(t, "vectorize"))
       .children(d.vectorize.map((ix) =>
-        this.row(t, `cf-vec-${ix.name}`, () => openUrl(`https://dash.cloudflare.com/${d.accountId}/ai/vectorize`))
+        this.row(t, `cf-vec-${ix.name}`, () => openUrl(`https://dash.cloudflare.com/${d.accountId}/ai/vectorize`),
+          (cx) => this.copy(ix.name, cx))
           .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(ix.name))));
   }
 
@@ -380,7 +402,7 @@ export default class Cloudflare extends View {
     const errors = this.data?.errors?.length ?? 0;
     return foot(t,
       errors ? `${errors} section${errors === 1 ? "" : "s"} unavailable` : this.updatedAt ? `Updated ${clock(this.updatedAt)}` : "Not loaded",
-      "Read-only");
+      this.copied ? "Copied" : "Read-only");
   }
 
   // ---- screens --------------------------------------------------------------

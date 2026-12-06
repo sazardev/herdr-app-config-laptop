@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Ports: sort chips in the header (`port` / `name`), remembered.
+- Disk: copy the current path and open a terminal in it, from the Folders
+  heading.
+- Docker Pro: Pause / Unpause for running containers, and the container ID is
+  a copyable detail row.
+- Cloudflare: right-click a Worker, R2 bucket, KV namespace or Vectorize index
+  to copy its name (footer confirms).
+
 ## v0.1.1
 
 - The panel buttons in the tab bar fold away behind a small chevron on the
