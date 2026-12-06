@@ -3,9 +3,9 @@
 // level at a time, cached).
 
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
+import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
 
 const POLL = 60000;
 const MAX_ENTRIES = 400;
@@ -99,6 +99,12 @@ export default class Disk extends View {
     this.scanFor = null; // the folder being scanned
     this.copied = null;
     this.width = 368;
+    this.filter = "";
+    this.search = InputState.new({ placeholder: "Filter this folder…" });
+    this.search.on("change", (_e, cx) => {
+      this.filter = this.search.value();
+      cx.notify();
+    });
     if (checking()) return;
     this.loadStats(cx);
     this.ensureScan(cx);
@@ -275,7 +281,8 @@ export default class Disk extends View {
   browser(t, cx) {
     const current = this.cache[this.path];
     const scanning = this.scanning && this.scanFor === this.path;
-    const entries = current?.entries ?? [];
+    const all = current?.entries ?? [];
+    const entries = all.filter((e) => matches(this.filter, e.name));
     const max = Math.max(1, ...entries.map((e) => e.size));
     const narrow = this.narrow;
     return v_flex().gap(1)
@@ -283,13 +290,15 @@ export default class Disk extends View {
         current ? `${entries.length} items · ${fmtSize(current.total)}` : "",
         iconButton(t, "disk-rescan", svg("mods/workspace-chrome/refresh.svg").size(12), "Scan again", (_e, cx) => this.ensureScan(cx, true), scanning)))
       .child(this.breadcrumb(t, cx))
+      .when(Boolean(current), (el) => el.child(searchField(t, this.search)))
       .when(Boolean(this.scanError), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.blocked).child(this.scanError)))
       .when(scanning && !current, (el) => el.child(h_flex().h(24).px(8).gap(6).items_center()
         .child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.accent).spin(900))
         .child(div().text_size(size.meta).text_color(t.dim).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child("Measuring"))
         .child(div().text_size(size.meta).text_color(t.dim).frames([".", "..", "...", "...."], 320))))
       .when(!scanning && !current && !this.scanError, (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.dim).child("Empty folder.")))
-      .when(entries.length === 0 && Boolean(current), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.dim).child("Empty folder.")))
+      .when(entries.length === 0 && Boolean(current), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.dim)
+        .child(all.length ? "Nothing matches the filter." : "Empty folder.")))
       .children(entries.map((e) =>
         h_flex().id(`disk-entry-${e.path}`).h(28).flex_none().px(8).gap(6).items_center().rounded(7).cursor_pointer()
           .hover((s) => s.bg(t.hover))

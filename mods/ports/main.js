@@ -3,9 +3,9 @@
 // otherwise.
 
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -49,6 +49,12 @@ export default class Ports extends View {
     this.note = null;
     this.copied = null;
     this.width = 368;
+    this.filter = "";
+    this.search = InputState.new({ placeholder: "Filter ports or processes…" });
+    this.search.on("change", (_e, cx) => {
+      this.filter = this.search.value();
+      cx.notify();
+    });
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
@@ -157,10 +163,12 @@ export default class Ports extends View {
     } else if (!this.rows) {
       list.child(loading(t, "Reading listening sockets…"));
     } else {
+      const shown = this.rows.filter((r) => matches(this.filter, r.name, r.port, [...r.addrs].join(" ")));
       list
         .when(Boolean(this.note), (el) => el.child(div().px(8).py(2).text_size(11).text_color(t.blocked).child(this.note)))
         .when(this.rows.length === 0, (el) => el.child(empty(t, "Nothing is listening.")))
-        .children(this.rows.map((r) => this.row(t, r, cx)));
+        .when(this.rows.length > 0 && shown.length === 0, (el) => el.child(empty(t, "Nothing matches the filter.")))
+        .children(shown.map((r) => this.row(t, r, cx)));
     }
     return v_flex().id("ports").size_full().min_h(0).bg(t.background).text_color(t.foreground)
       .on_size_change(({ width }, cx) => {
@@ -176,6 +184,7 @@ export default class Ports extends View {
           iconButton(t, "ports-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
         ],
       }))
+      .when(Boolean(this.rows), (el) => el.child(searchField(t, this.search)))
       .child(list)
       .child(foot(t, this.rows ? `${this.rows.length} sockets` : "", this.copied));
   }

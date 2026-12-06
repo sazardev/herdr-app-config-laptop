@@ -4,9 +4,9 @@
 // (or open one there).
 
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, run, spaces, pickFolder, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
 
 const POLL = 60000;
 
@@ -62,6 +62,12 @@ export default class RepoHealth extends View {
     this.busy = false;
     this.copied = null;
     this.width = 368;
+    this.filter = "";
+    this.search = InputState.new({ placeholder: "Filter repos or branches…" });
+    this.search.on("change", (_e, cx) => {
+      this.filter = this.search.value();
+      cx.notify();
+    });
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
@@ -168,7 +174,10 @@ export default class RepoHealth extends View {
           .text_size(size.second).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.selected).text_color(t.foreground))
           .on_click((_e, cx) => this.chooseRoot(cx)).child("Pick another folder")));
     } else {
-      list.children(this.repos.map((r) => this.row(t, r, cx)));
+      const shown = this.repos.filter((r) => matches(this.filter, r.name, r.branch, r.dir));
+      list
+        .when(this.repos.length > 0 && shown.length === 0, (el) => el.child(empty(t, "Nothing matches the filter.")))
+        .children(shown.map((r) => this.row(t, r, cx)));
     }
     return v_flex().id("repo-health").size_full().min_h(0).bg(t.background).text_color(t.foreground)
       .on_size_change(({ width }, cx) => {
@@ -185,6 +194,7 @@ export default class RepoHealth extends View {
         ],
       }))
       .child(this.rootRow(t, cx))
+      .when(Boolean(this.repos), (el) => el.child(searchField(t, this.search)))
       .child(list)
       .child(foot(t, this.repos ? `${this.repos.length} repos` : "", this.copied));
   }

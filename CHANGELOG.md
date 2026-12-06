@@ -1,21 +1,21 @@
 # Changelog
 
-## Unreleased
+## v0.1.1
 
 - The panel buttons in the tab bar fold away behind a small chevron on the
-  right (`icon-tabs`), with a native width/opacity transition; the choice is
-  remembered.
+  right (`icon-tabs`), with a spring fold; the choice is remembered.
 - Native motion where it helps: usage bars slide to their value, the
   Cloudflare traffic chart and Docker CPU sparks breathe when data changes,
   the loading screen has a breathing label, animated dots and an indeterminate
-  line, armed (dangerous) actions and pings pulse, and the panel strip folds
-  with a spring. All of it is declarative (no timers), so it costs no CPU when
-  idle.
+  line, armed (dangerous) actions and pings pulse. All of it is declarative
+  (no timers), so it costs no CPU when idle.
 - Every panel has the same quiet footer line (a count on the left, a short
   confirmation such as "Copied" on the right).
 - Right-click copies the key value of a row in Ports (socket), Repo health
   (path), Deploys (name), Docker Pro (container), Tailscale (IP) and Disk
   (path).
+- Search field in Ports, Repo health, Deploys, Tailscale and Disk (one
+  `searchField` in the kit).
 
 ## v0.1.0
 

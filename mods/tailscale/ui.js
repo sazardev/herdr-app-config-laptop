@@ -5,7 +5,7 @@
 // panel mods (a mod can only import from its own folder).
 
 import { div, svg, image } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
+import { h_flex, v_flex, Input, InputState } from "gpui-base";
 
 // Below this width a panel drops its secondary columns (bars, extra text).
 export const NARROW = 330;
@@ -117,6 +117,20 @@ export function foot(t, left, right) {
   return h_flex().h(22).flex_none().px(8).gap(8).items_center().text_size(size.micro).text_color(t.dim)
     .child(div().flex_1().min_w(0).truncate().child(left ?? ""))
     .when(Boolean(right), (el) => el.child(div().flex_none().child(right)));
+}
+
+/** A filter field under a panel header, bound to an InputState the mod owns. */
+export function searchField(t, state) {
+  return h_flex().h(30).flex_none().px(8).items_center()
+    .child(Input.new(state).flex_1().h(24).px(7).gap(5).items_center().rounded(6)
+      .bg(t.hover).text_size(size.second).text_color(t.foreground));
+}
+
+/** Case-insensitive search over a few fields; an empty filter keeps everything. */
+export function matches(filter, ...fields) {
+  const q = (filter ?? "").trim().toLowerCase();
+  if (!q) return true;
+  return fields.some((f) => String(f ?? "").toLowerCase().includes(q));
 }
 
 /** The scrollable body every panel uses. */

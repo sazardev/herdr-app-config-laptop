@@ -3,9 +3,9 @@
 // here.
 
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, NARROW, size } from "./ui.js";
+import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, searchField, matches, NARROW, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -28,6 +28,12 @@ export default class Tailscale extends View {
     this.pings = {}; // peer name -> "pinging…" | "pong …" | "no answer"
     this.copied = null;
     this.width = 368;
+    this.filter = "";
+    this.search = InputState.new({ placeholder: "Filter peers…" });
+    this.search.on("change", (_e, cx) => {
+      this.filter = this.search.value();
+      cx.notify();
+    });
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
@@ -164,12 +170,14 @@ export default class Tailscale extends View {
       list.child(loading(t, "Reading Tailscale…"));
     } else {
       const d = this.data;
+      const peers = d.peers.filter((p) => matches(this.filter, p.HostName, p.ip, p.OS));
       list
         .when(d.backend !== "Running", (el) => el.child(div().px(8).py(2).text_size(size.second).text_color(t.blocked).child(`Tailscale is ${d.backend}.`)))
         .child(section(t, "This machine"))
         .child(this.self(t, cx))
         .child(section(t, "Peers", `${online}/${d.peers.length} online`))
-        .children(d.peers.map((p) => this.peer(t, p, cx)));
+        .when(peers.length === 0 && d.peers.length > 0, (el) => el.child(div().px(8).py(2).text_size(size.second).text_color(t.dim).child("Nothing matches the filter.")))
+        .children(peers.map((p) => this.peer(t, p, cx)));
     }
     return v_flex().id("tailscale").size_full().min_h(0).bg(t.background).text_color(t.foreground)
       .on_size_change(({ width }, cx) => {
@@ -185,6 +193,7 @@ export default class Tailscale extends View {
           iconButton(t, "ts-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
+      .when(Boolean(this.data), (el) => el.child(searchField(t, this.search)))
       .child(list)
       .child(foot(t, this.data ? `${online}/${this.data.peers.length} peers online` : "", this.copied ? "Copied" : ""));
   }

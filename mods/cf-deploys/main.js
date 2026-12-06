@@ -4,9 +4,9 @@
 // (~/.config/herdr-app/cloudflare.json).
 
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState } from "gpui-base";
 import { appHome, readTextFile, theme, checking, window, run, closeOverlay, props, exec, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, dot, tag, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, dot, tag, NARROW, size } from "./ui.js";
 
 const CONFIG_PATH = `${appHome()}/cloudflare.json`;
 const API = "https://api.cloudflare.com/client/v4";
@@ -54,6 +54,12 @@ export default class CloudflareDeploys extends View {
     this.updatedAt = null;
     this.copied = null;
     this.width = 368;
+    this.filter = "";
+    this.search = InputState.new({ placeholder: "Filter projects…" });
+    this.search.on("change", (_e, cx) => {
+      this.filter = this.search.value();
+      cx.notify();
+    });
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
@@ -165,9 +171,11 @@ export default class CloudflareDeploys extends View {
     } else if (!this.deploys) {
       list.child(loading(t, "Reading deployments…"));
     } else {
+      const shown = this.deploys.filter((d) => matches(this.filter, d.name, d.kind, d.note));
       list
         .when(this.deploys.length === 0, (el) => el.child(empty(t, "No Workers or Pages projects.")))
-        .children(this.deploys.map((d) => this.row(t, d)));
+        .when(this.deploys.length > 0 && shown.length === 0, (el) => el.child(empty(t, "Nothing matches the filter.")))
+        .children(shown.map((d) => this.row(t, d)));
     }
     return v_flex().id("cf-deploys").size_full().min_h(0).bg(t.background).text_color(t.foreground)
       .on_size_change(({ width }, cx) => {
@@ -183,6 +191,7 @@ export default class CloudflareDeploys extends View {
           iconButton(t, "cfd-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
+      .when(Boolean(this.deploys), (el) => el.child(searchField(t, this.search)))
       .child(list)
       .child(foot(t, this.deploys ? `${this.deploys.length} projects` : "", this.copied));
   }

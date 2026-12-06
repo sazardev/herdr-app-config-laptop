@@ -9,7 +9,7 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
 import {
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
-  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, NARROW, size,
+  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, searchField, matches, NARROW, size,
 } from "./ui.js";
 
 const POLL = 7000;
@@ -546,11 +546,6 @@ export default class DockerPro extends View {
       .child(`Images ${part("image")} · Containers ${part("container")} · Volumes ${part("volume")}${reclaimText}`);
   }
 
-  searchRow(t) {
-    return h_flex().h(30).flex_none().px(8).items_center()
-      .child(Input.new(this.search).flex_1().h(24).px(7).gap(5).items_center().rounded(6)
-        .bg(t.hover).text_size(11.5).text_color(t.foreground));
-  }
 
   body(t, cx) {
     if (this.error && !this.data)
@@ -560,7 +555,7 @@ export default class DockerPro extends View {
       return loading(t, "Talking to Docker…");
     return v_flex().flex_1().min_h(0).gap(0)
       .child(this.usageLine(t))
-      .child(this.searchRow(t))
+      .child(searchField(t, this.search))
       .child(this.pills(t, cx))
       .child(kitBody("dp-body").gap(1).pt(2).px(8)
         .when(Boolean(this.note), (el) => el.child(div().px(8).py(2).text_size(11).text_color(t.blocked).child(this.note)))
@@ -607,9 +602,3 @@ function fmtBytes(n) {
   return `${Math.round(n)}B`;
 }
 
-// Case-insensitive search over a few fields; an empty filter keeps everything.
-function matches(filter, ...fields) {
-  const q = filter.trim().toLowerCase();
-  if (!q) return true;
-  return fields.some((f) => String(f ?? "").toLowerCase().includes(q));
-}
