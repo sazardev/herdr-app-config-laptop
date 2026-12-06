@@ -294,7 +294,7 @@ export default class DockerPro extends View {
     const busy = this.busy === `${action}:${id}`;
     return h_flex().id(`dp-act-${action}-${id}`).h(20).px(5).flex_none().items_center().rounded(4)
       .text_size(10.5).cursor_pointer()
-      .when(armed, (el) => el.bg(t.blocked).text_color(t.background))
+      .when(armed, (el) => el.bg(t.blocked).text_color(t.background).loop("opacity", { from: 0.6, to: 1, period: 800 }))
       .when(!armed, (el) => el.bg(t.hover).text_color(t.muted).hover((s) => s.bg(t.selected).text_color(t.foreground)))
       .when(!enabled, (el) => el.opacity(0.4))
       .when(busy, (el) => el.opacity(0.6))
@@ -372,7 +372,7 @@ export default class DockerPro extends View {
       .when(Boolean(c.Ports), (el) => el.child(this.metric(t, "Ports", c.Ports)))
       .when(!info, (el) => el.child(h_flex().h(20).gap(6).items_center()
         .child(svg("mods/workspace-chrome/spinner.svg").size(11).text_color(t.accent).spin(900))
-        .child(div().text_size(10.5).text_color(t.dim).child("Reading details…"))))
+        .child(div().text_size(size.meta).text_color(t.dim).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child("Reading details"))))
       .when(Boolean(info), (el) => el
         .child(this.copyMetric(t, "image", "Image", info.Config?.Image ?? ""))
         .child(this.copyMetric(t, "cmd", "Command", short([...(info.Config?.Entrypoint ?? []), ...(info.Config?.Cmd ?? [])].join(" "), 40)))
@@ -516,7 +516,7 @@ export default class DockerPro extends View {
       buttons: [
         h_flex().size(24).flex_none().items_center().justify_center()
           .tooltip(daemon ? "daemon connected" : "daemon not answering")
-          .child(this.dot(t, daemon ? t.ansi2 : t.blocked)),
+          .child(this.dot(t, daemon ? t.ansi2 : t.blocked).when(this.loading, (el) => el.loop("opacity", { from: 0.3, to: 1, period: 1200 }))),
         this.iconButton(t, "dp-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
       ],
     });

@@ -109,7 +109,7 @@ export default class Ports extends View {
     const armed = this.armed?.pid === row.pid;
     return div().id(`port-kill-${row.port}-${row.pid}`).h(20).px(5).flex_none().flex().items_center().rounded(5)
       .text_size(size.micro).cursor_pointer()
-      .when(armed, (el) => el.bg(t.blocked).text_color(t.background).child("kill")
+      .when(armed, (el) => el.bg(t.blocked).text_color(t.background).loop("opacity", { from: 0.65, to: 1, period: 700 }).child("kill")
         .on_click((_e, cx) => this.arm(row.pid, cx)))
       .when(!armed, (el) => el.text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.blocked))
         .tooltip("End this process (click twice)")

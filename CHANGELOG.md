@@ -6,8 +6,11 @@
   right (`icon-tabs`), with a native width/opacity transition; the choice is
   remembered.
 - Native motion where it helps: usage bars slide to their value, the
-  Cloudflare traffic chart and Docker CPU sparks breathe when data changes.
-  All of it is declarative (no timers), so it costs no CPU when idle.
+  Cloudflare traffic chart and Docker CPU sparks breathe when data changes,
+  the loading screen has a breathing label, animated dots and an indeterminate
+  line, armed (dangerous) actions and pings pulse, and the panel strip folds
+  with a width/opacity transition. All of it is declarative (no timers), so it
+  costs no CPU when idle.
 
 ## v0.1.0
 

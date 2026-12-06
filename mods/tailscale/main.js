@@ -144,7 +144,8 @@ export default class Tailscale extends View {
           .bg(t.hover).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.selected).text_color(t.foreground))
           .on_click((_e, cx) => this.copy(p.ip, `peer-${p.HostName}`, cx))
           .child(this.copied === `peer-${p.HostName}` ? "copied" : "copy")))
-      .when(Boolean(ping), (el) => el.child(div().pl(13).text_size(size.micro).text_color(ping === "no answer" ? t.blocked : t.dim).truncate().child(ping)));
+      .when(Boolean(ping), (el) => el.child(div().pl(13).text_size(size.micro).text_color(ping === "no answer" ? t.blocked : t.dim).truncate()
+        .when(ping === "pinging…", (sub) => sub.loop("opacity", { from: 0.4, to: 1, period: 700 })).child(ping)));
   }
 
   render(cx) {

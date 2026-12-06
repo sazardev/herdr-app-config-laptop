@@ -286,7 +286,8 @@ export default class Disk extends View {
       .when(Boolean(this.scanError), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.blocked).child(this.scanError)))
       .when(scanning && !current, (el) => el.child(h_flex().h(24).px(8).gap(6).items_center()
         .child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.accent).spin(900))
-        .child(div().text_size(size.meta).text_color(t.dim).child("Measuring…"))))
+        .child(div().text_size(size.meta).text_color(t.dim).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child("Measuring"))
+        .child(div().text_size(size.meta).text_color(t.dim).frames([".", "..", "...", "...."], 320))))
       .when(!scanning && !current && !this.scanError, (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.dim).child("Empty folder.")))
       .when(entries.length === 0 && Boolean(current), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.dim).child("Empty folder.")))
       .children(entries.map((e) =>
