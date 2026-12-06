@@ -194,86 +194,246 @@
       ]
     },
     "appbar_panel_buttons": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel buttons in the app bar",
-      "description": "All of them at once; each one has its own switch below.",
-      "default": true
+      "description": "All of them at once; each one has its own option below.",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_files": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Files",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_changes": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Changes",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_git": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Git",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_github": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: GitHub",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_vitals": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Vitals",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_docker": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Docker",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_cloudflare": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Cloudflare",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_ports": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Ports",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_repo_health": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Repos",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_cf_deploys": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Deploys",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_docker_pro": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Docker Pro",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_audio": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Audio",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_tailscale": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Tailscale",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_disk": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Panel: Disk",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     },
     "appbar_window_buttons": {
-      "kind": "switch",
+      "kind": "choice",
       "label": "Window buttons",
       "description": "Minimize, maximize and close at the far right.",
-      "default": true
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
     }
   },
   "type": "row",

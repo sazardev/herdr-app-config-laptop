@@ -75,6 +75,9 @@ function enableRestore() {
   if (missing.length) setShared("workspace.panels", [...list, ...missing]);
 }
 
+// A layout switch or choice meaning "hidden": false from older switches, "hide" now.
+const off = (v) => v === false || v === "hide";
+
 export default class Tabs extends View {
   init() {
     this.pressed = null;
@@ -212,20 +215,20 @@ export default class Tabs extends View {
     const enabled = shared("workspace.panels") ?? ["files", "changes", "git", "github", "vitals", "docker"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
-    const captions = w?.buttons && opts.appbar_window_buttons !== false ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
+    const captions = w?.buttons && !off(opts.appbar_window_buttons) ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
     const restore = sidebar?.hidden ? 28 : 0;
     const compact = rowWidth - Math.max(11, lightsPadding) - 12 - captions - restore - 28 < 90;
     const left = Math.max(compact ? 4 : 11, lightsPadding);
     const right = compact ? 4 : 12;
-    const captionWidth = w?.buttons && opts.appbar_window_buttons !== false && compact ? 3 * 20 + 2 * 4 : captions;
-    const tabRoom = rowWidth - left - right - restore - captionWidth - (opts.appbar_new_tab !== false ? 28 : 0);
+    const captionWidth = w?.buttons && !off(opts.appbar_window_buttons) && compact ? 3 * 20 + 2 * 4 : captions;
+    const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
     const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
     const panelLabels = false;
     const panelIcons = true;
-    const panelStrip = opts.appbar_panel_buttons !== false;
-    // One switch per button (Settings > Look), on top of the fold chevron.
-    const panelOn = (id) => panelIcons && panelStrip && !this.collapsed && opts[PANEL_OPTS[id]] !== false;
+    const panelStrip = !off(opts.appbar_panel_buttons);
+    // One option per button (Settings > Look), on top of the fold chevron.
+    const panelOn = (id) => panelIcons && panelStrip && !this.collapsed && !off(opts[PANEL_OPTS[id]]);
     const iconWidths = enabled.filter((id) => PANEL_OPTS[id] && panelOn(id)).length * 32;
     const toggleWidth = 24;
     const panelWidth = panelLabels ? panelWidths : panelIcons ? (panelStrip ? toggleWidth : 0) + iconWidths : 0;
@@ -337,7 +340,7 @@ export default class Tabs extends View {
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
           this.collapsed ? "Show panel buttons" : "Hide panel buttons",
           (_e, cx) => this.togglePanels(cx), false, 24)))
-        .when(w?.buttons && opts.appbar_window_buttons !== false, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
+        .when(w?.buttons && !off(opts.appbar_window_buttons), el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))
           .child(button("close-window", windowIcon("close"), "Close window", () => run("window.close"), !windows, captionSize)))));
