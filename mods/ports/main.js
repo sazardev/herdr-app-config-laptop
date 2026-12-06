@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, chip, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, chip, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -59,7 +59,7 @@ export default class Ports extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible) this.load(cx);
+      if (window()?.visible && (props()?.overlay || panelShown("ports"))) this.load(cx);
     });
   }
 
@@ -70,6 +70,8 @@ export default class Ports extends View {
       try {
         const r = await exec("ss", ["-H", "-ltunp"]);
         if (r.code !== 0) throw new Error((r.stderr || r.stdout || "ss failed").trim().split("\n")[0]);
+        if (r.stdout === this.lastRaw && this.rows) return; // nothing changed: no redraw
+        this.lastRaw = r.stdout;
         this.rows = parse(r.stdout);
         this.error = null;
       } catch (e) {

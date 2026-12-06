@@ -74,6 +74,9 @@ All in `ui.js`:
 - `chip(t, id, label, action, on, danger)` — flat pill toggle.
 - `empty(t, text)` / `loading(t, text)` / `errorBox(t, title, message, actions)`.
 - `body(id)` — the scrollable body every panel uses.
+- `searchField(t, state)` / `matches(filter, …fields)` / `panelShown(id)` — the
+  filter field, its matching, and the check that keeps a hidden panel's
+  polling timer idle.
 
 ## Layout rules
 

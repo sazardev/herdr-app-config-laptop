@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, run, spaces, pickFolder, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 60000;
 
@@ -71,7 +71,7 @@ export default class RepoHealth extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible) this.load(cx);
+      if (window()?.visible && (props()?.overlay || panelShown("repo-health"))) this.load(cx);
     });
   }
 
@@ -82,6 +82,8 @@ export default class RepoHealth extends View {
       try {
         const r = await exec("sh", ["-c", SCAN, "sh", this.root], { timeout: 120000 });
         if (r.code !== 0) throw new Error((r.stderr || r.stdout || "couldn't read the folder").trim().split("\n")[0]);
+        if (r.stdout === this.lastRaw && this.repos) return; // nothing changed: no redraw
+        this.lastRaw = r.stdout;
         this.repos = parse(r.stdout);
         this.error = null;
       } catch (e) {

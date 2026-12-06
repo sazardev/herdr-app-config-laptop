@@ -9,7 +9,7 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
 import {
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
-  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, searchField, matches, NARROW, size,
+  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, searchField, matches, NARROW, panelShown, size,
 } from "./ui.js";
 
 const POLL = 7000;
@@ -110,7 +110,7 @@ export default class DockerPro extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (!window()?.visible) return;
+      if (!window()?.visible || !(props()?.overlay || panelShown("docker-pro"))) return;
       this.load(cx);
       if (this.expanded) this.loadDetail(this.expanded, cx, true);
     });

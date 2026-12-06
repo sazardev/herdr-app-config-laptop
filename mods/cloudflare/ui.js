@@ -6,6 +6,7 @@
 
 import { div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState } from "gpui-base";
+import { layout } from "herdr";
 
 // Below this width a panel drops its secondary columns (bars, extra text).
 export const NARROW = 330;
@@ -131,6 +132,29 @@ export function matches(filter, ...fields) {
   const q = (filter ?? "").trim().toLowerCase();
   if (!q) return true;
   return fields.some((f) => String(f ?? "").toLowerCase().includes(q));
+}
+
+/**
+ * Whether this panel is the one in front: the panel column is shown and the
+ * stack's active child is `id`. Mods keep living (and their timers running)
+ * while hidden, so poll only when shown. Overlay copies pass props().overlay
+ * and count as shown.
+ */
+export function panelShown(id) {
+  const find = (node, want) => {
+    if (!node || typeof node !== "object") return null;
+    if (node.id === want) return node;
+    for (const child of node.children ?? []) {
+      const hit = find(child, want);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const root = layout();
+  const panel = find(root, "panel");
+  if (panel && panel.hidden) return false;
+  const stack = find(root, "panel-body");
+  return !stack || !stack.active || stack.active === id;
 }
 
 /** The scrollable body every panel uses. */

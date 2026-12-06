@@ -11,7 +11,7 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { theme, checking, window, exec, closeOverlay, props, run, settings } from "herdr";
 import {
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
-  chip, empty, loading, errorBox, body as kitBody, foot, NARROW, size,
+  chip, empty, loading, errorBox, body as kitBody, foot, NARROW, panelShown, size,
 } from "./ui.js";
 import { readConfig, writeConfig, loadAll, fmtNum, fmtBytes, ago } from "./api.js";
 
@@ -68,7 +68,7 @@ export default class Cloudflare extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(5 * 60 * 1000, (cx) => {
-      if (!window()?.visible) return;
+      if (!window()?.visible || !(props()?.overlay || panelShown("cloudflare"))) return;
       // Without a token, pick one up from disk on the next tick.
       if (this.data || (!this.loading && !this.cfg?.api_token)) this.load(cx);
     });

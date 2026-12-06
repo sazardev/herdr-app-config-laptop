@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, searchField, matches, NARROW, size } from "./ui.js";
+import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -37,7 +37,7 @@ export default class Tailscale extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible) this.load(cx);
+      if (window()?.visible && (props()?.overlay || panelShown("tailscale"))) this.load(cx);
     });
   }
 
@@ -48,6 +48,8 @@ export default class Tailscale extends View {
       try {
         const r = await exec("tailscale", ["status", "--json"], { timeout: 20000 });
         if (r.code !== 0) throw new Error((r.stderr || r.stdout || "tailscale didn't answer").trim().split("\n")[0]);
+        if (r.stdout === this.lastRaw && this.data) return; // nothing changed: no redraw
+        this.lastRaw = r.stdout;
         const j = JSON.parse(r.stdout);
         this.data = {
           backend: j.BackendState ?? "Unknown",

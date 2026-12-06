@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { appHome, readTextFile, theme, checking, window, run, closeOverlay, props, exec, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, dot, tag, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, dot, tag, NARROW, panelShown, size } from "./ui.js";
 
 const CONFIG_PATH = `${appHome()}/cloudflare.json`;
 const API = "https://api.cloudflare.com/client/v4";
@@ -63,7 +63,7 @@ export default class CloudflareDeploys extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible && this.deploys) this.load(cx);
+      if (window()?.visible && this.deploys && (props()?.overlay || panelShown("cf-deploys"))) this.load(cx);
     });
   }
 

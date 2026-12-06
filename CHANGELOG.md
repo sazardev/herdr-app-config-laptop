@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Performance: a panel polls only while it is the one in front (the column is
+  shown and it is the stack's active child; overlays count as shown), and
+  Ports, Repo health, Disk, Tailscale and Audio skip the redraw when their
+  command output is unchanged. The Disk folder cache is capped at 16 folders.
 - **App bar options** popup (`appbar-settings`): real radio groups (Show /
   Hide) for every app bar button, writing the same layout options as
   Settings > Look. Opened by right-clicking the fold chevron or from the

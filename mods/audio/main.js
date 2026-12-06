@@ -4,7 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Slider, SliderTrack, SliderIndicator, SliderThumb, SliderState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, chip, section, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
+import { head, iconButton, chip, section, loading, errorBox, body, foot, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 5000;
 
@@ -100,7 +100,7 @@ export default class Audio extends View {
     if (checking()) return;
     this.load(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible) this.load(cx);
+      if (window()?.visible && (props()?.overlay || panelShown("audio"))) this.load(cx);
     });
   }
 
@@ -110,6 +110,8 @@ export default class Audio extends View {
     cx.spawn(async (cx) => {
       try {
         const r = await exec("sh", ["-c", SCRIPT], { timeout: 30000 });
+        if (r.stdout === this.lastRaw && this.data) return; // nothing changed: no redraw
+        this.lastRaw = r.stdout;
         const sec = sections(r.stdout);
         const master = parseMaster(sec.master);
         const sinkLines = sec.sink ?? [];

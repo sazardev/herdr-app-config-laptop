@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, chip, NARROW, size } from "./ui.js";
+import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, chip, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 60000;
 const MAX_ENTRIES = 400;
@@ -109,7 +109,7 @@ export default class Disk extends View {
     this.loadStats(cx);
     this.ensureScan(cx);
     cx.timer.every(POLL, (cx) => {
-      if (window()?.visible) this.loadStats(cx);
+      if (window()?.visible && (props()?.overlay || panelShown("disk"))) this.loadStats(cx);
     });
   }
 
@@ -119,6 +119,8 @@ export default class Disk extends View {
     cx.spawn(async (cx) => {
       try {
         const r = await exec("sh", ["-c", STATS], { timeout: 30000 });
+        if (r.stdout === this.lastRaw && this.stats) return; // nothing changed: no redraw
+        this.lastRaw = r.stdout;
         const sec = sections(r.stdout);
         this.stats = {
           filesystems: parseDf(sec.df),
@@ -159,6 +161,12 @@ export default class Disk extends View {
           .sort((a, b) => Number(b.dir) - Number(a.dir) || b.size - a.size)
           .slice(0, MAX_ENTRIES);
         this.cache[path] = { at: Date.now(), total, entries };
+        // Keep the session's cache small: the most recent folders only.
+        const keys = Object.keys(this.cache);
+        if (keys.length > 16) {
+          keys.sort((a, b) => this.cache[a].at - this.cache[b].at);
+          for (const old of keys.slice(0, keys.length - 16)) delete this.cache[old];
+        }
       } catch (e) {
         if (this.path === path) this.scanError = String(e?.message ?? e);
       } finally {
