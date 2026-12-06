@@ -338,8 +338,12 @@ export default class Tabs extends View {
         .when(enabled.includes("disk"), el => el.child(panelSlot(panelButton("disk", "Disk", "mods/disk/icon.svg"), panelOn("disk"))))
         .when(panelStrip, el => el.child(button("panels-toggle",
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
-          this.collapsed ? "Show panel buttons" : "Hide panel buttons",
-          (_e, cx) => this.togglePanels(cx), false, 24)))
+          `${this.collapsed ? "Show" : "Hide"} panel buttons · right-click for options`,
+          (_e, cx) => this.togglePanels(cx), false, 24)
+          .on_mouse_down("right", (_e, cx) => {
+            cx.stop_propagation();
+            openOverlay({ mod: "appbar-settings", kind: "popup", width: 260, height: 470 });
+          })))
         .when(w?.buttons && !off(opts.appbar_window_buttons), el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

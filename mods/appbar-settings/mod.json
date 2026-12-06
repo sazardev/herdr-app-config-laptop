@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "App bar options",
+  "overlay": { "width": 260, "height": 470 },
+  "palette": [
+    {
+      "title": "App bar options",
+      "command": "mod.open",
+      "args": { "name": "appbar-settings" },
+      "words": "appbar panel buttons icons show hide settings"
+    }
+  ]
+}

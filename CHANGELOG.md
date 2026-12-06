@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **App bar options** popup (`appbar-settings`): real radio groups (Show /
+  Hide) for every app bar button, writing the same layout options as
+  Settings > Look. Opened by right-clicking the fold chevron or from the
+  command palette.
 - App bar switches in Settings > Look (from the Omarchy layout's options):
   show the panel buttons, the window buttons, and **one switch per panel
   button** (Files, Changes, Git, GitHub, Vitals, Docker, Cloudflare, Ports,

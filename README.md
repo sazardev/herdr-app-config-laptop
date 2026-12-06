@@ -35,6 +35,9 @@ All of these live in the right sidebar panel (`panel-body` in
 | `tailscale` | Tailscale | This machine, exit node, peers, ping |
 | `disk` | Disk | Filesystems, swap, devices, btrfs, folder browser |
 
+Plus `appbar-settings`, a popup (right-click the tab bar chevron) with radio
+options for which app bar buttons show.
+
 ## Documentation
 
 Start at [`docs/README.md`](docs/README.md).
