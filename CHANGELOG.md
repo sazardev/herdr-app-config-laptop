@@ -1,0 +1,40 @@
+# Changelog
+
+## v0.1.0
+
+First release of the personal panel mods, all in the right sidebar of the
+Omarchy layout.
+
+### New mods
+
+- **Cloudflare** (`cloudflare`): account, zone traffic (24 h / 7 d / 30 d),
+  Workers, Pages, R2, D1, KV and Vectorize, read-only through a local API
+  token.
+- **Cloudflare deploys** (`cf-deploys`): the latest Worker and Pages
+  deployments, newest first.
+- **Ports** (`ports`): listening sockets with their owner and a two-click
+  kill.
+- **Repo health** (`repo-health`): every git repo under a folder with branch,
+  ahead/behind, changed files and last commit; click opens its space.
+- **Docker Pro** (`docker-pro`): usage, containers with live stats and
+  history, inspect, logs (tail choice, copy, per-line copy), start/stop/
+  restart, shell, images, volumes, networks.
+- **Audio** (`audio`): PipeWire output with a volume slider, sinks, per-app
+  streams and cliamp integration.
+- **Tailscale** (`tailscale`): this machine, exit node, peers with ping and
+  copy.
+- **Disk** (`disk`): filesystems, swap, device tree, btrfs layout and a `du`
+  folder browser.
+
+### Design
+
+- One shared `ui.js` per mod: a single type scale, 28 px rows, dim headings,
+  no card borders, common empty/loading/error states.
+- Responsive: every panel reads its width and drops secondary columns below
+  330 logical px.
+
+### Infrastructure
+
+- `VERSION` (0.1.0), this changelog, and the `docs/` tree (design system,
+  per-mod specs, ADRs, operations, agent conventions).
+- Panel buttons in `icon-tabs`; the new blocks in `layouts/omarchy.json`.

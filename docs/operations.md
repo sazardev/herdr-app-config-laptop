@@ -1,0 +1,100 @@
+# Operations
+
+How to live with this setup: credentials, adding a panel, verifying, and
+fixing what breaks.
+
+## The app home
+
+Everything is under `~/.config/herdr-app/`. Commands run from there unless
+noted:
+
+```sh
+herdr-app status            # what is on screen: layout, focus, overlays, errors
+herdr-app ls                # spaces, tabs, terminals
+herdr-app commands          # every command with its arguments
+herdr-app do <command> …    # run one
+herdr-app check mods/<m>    # load a mod once and validate it
+herdr-app shot out.png      # save the current window frame
+```
+
+## Cloudflare token
+
+1. Open <https://dash.cloudflare.com/profile/api-tokens>.
+2. *Create Token* → *Read all resources* (or a custom token with read
+   permissions: Account Settings, Workers Scripts, Pages, Workers R2 Storage,
+   D1, Workers KV Storage, Workers AI, Vectorize, Account Analytics, Zone,
+   Zone Analytics).
+3. Paste it in the Cloudflare panel's setup screen, or write
+   `~/.config/herdr-app/cloudflare.json`:
+
+   ```json
+   { "api_token": "…", "account_id": "92b877a97b5acbd48f6d7dcf60129130" }
+   ```
+
+   `account_id` is optional (the first visible account is used).
+4. `chmod 600 ~/.config/herdr-app/cloudflare.json`, and on a fresh clone add
+   `cloudflare.json` to `.git/info/exclude`.
+
+The Cloudflare and Cloudflare deploys mods share this file.
+
+## Adding a new panel mod
+
+1. Create `mods/<name>/` with `mod.json`
+   (`{ "place": "none", "title": "…" }`), `main.js`, `ui.js` (copy from any
+   sibling), and an `icon.svg` (24×24, `stroke="currentColor"`, no fill).
+2. Write the view following `docs/design/design-system.md`.
+3. `herdr-app check mods/<name>` until it passes.
+4. Add a block to the `panel-body` stack in `layouts/omarchy.json`:
+
+   ```json
+   { "id": "<name>", "type": "block", "content": { "mod": "<name>" } }
+   ```
+
+5. Add the panel to `mods/icon-tabs/main.js`: the id in `PLUGIN_IDS`, in the
+   `iconWidths` array, and a `.when(... panelButton(...))` line with its icon.
+6. The first time Herdr sees the new folder it **docks a copy as a root
+   column** of the layout. Remove that extra `children[]` entry from
+   `layouts/omarchy.json` (keep only `sidebar` and `work`).
+7. Verify at runtime (below), then commit.
+
+## Verifying a mod at runtime
+
+`herdr-app check` validates the module, but rendering happens only in the app.
+A render error appears in the panel as "could not be re-rendered; showing the
+last version that worked" with a one-line reason.
+
+Recipe (used throughout this repo's development):
+
+```sh
+herdr-app do layout.select --stack panel-body --child <name>
+herdr-app do layout.show --id panel
+herdr-app shot /tmp/x.png
+# crop the panel (right edge) and read it:
+magick /tmp/x.png -crop <panelW>x<height>+<x>+0 +repage /tmp/x-right.png
+tesseract /tmp/x-right.png stdout
+herdr-app status   # errors must be []
+```
+
+Interactions (clicks, typing) cannot be driven from the shell. When a branch
+must be exercised, it was opened temporarily from code (e.g. auto-expanding a
+container), verified, and reverted.
+
+## Common errors seen while building these mods
+
+| Message | Cause | Fix |
+|---|---|---|
+| `value is not iterable` | `.children()` given one element instead of an array | `.child(x)` or `.children([x])` |
+| `… expects an element, a string, or an entity` | `.child(null)` / a number | `.when(cond, …)` or `String(n)` |
+| `cx.notify() is not allowed during the render phase` | calling a state-changing method from `render()` | move it to an event handler or `cx.spawn` |
+| `module resolves outside the application directory` | importing from another mod folder | copy the module into the mod |
+| Panel shows the old version | a `touch` did not reload it | save the file (real content change) |
+
+## Layout housekeeping
+
+- `layouts/.state/` holds clicks (sizes, shown/hidden, active stack child).
+  Never edit it by hand; a deliberate layout-file edit wins over a click on the
+  same field.
+- If a shipped mod file is edited, the next start moves it to `<name>-edited`
+  and restores Herdr's copy. Clone before editing
+  (`herdr-app do mod.clone --name <m> --as <mine>`).
+- Backups of `layouts/omarchy.json` made during edits are in `/tmp`, not here.
