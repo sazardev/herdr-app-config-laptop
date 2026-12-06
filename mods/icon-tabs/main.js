@@ -268,6 +268,13 @@ export default class Tabs extends View {
         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
         .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
     };
+    // The panel buttons fold away with a width/opacity transition (native, no timer).
+    const panelSlot = (el) => div().flex_none().overflow_hidden()
+      .transition("width", { duration: 180, easing: "ease-out" })
+      .transition("opacity", { duration: 140, easing: "ease-out" })
+      .w(showPanels ? 32 : 0)
+      .opacity(showPanels ? 1 : 0)
+      .child(el);
     const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
     const captionSize = compact ? 20 : windows ? 28 : 22;
     return h_flex().id("sheet-tab-row").relative().size_full().min_w(0).pl(left).pr(right)
@@ -291,20 +298,20 @@ export default class Tabs extends View {
         .when(shown.length > 0, el => el.child(Scrollbar.horizontal("tab-scroll").viewport_from_layout().absolute().top(6).left(0).right(0).h(9))))
       .child(div().flex_1())
       .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
-        .when(showPanels && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
-        .when(showPanels && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-        .when(showPanels && enabled.includes("git"), el => el.child(panelButton("git", "Git", "mods/workspace-chrome/git-branch.svg")))
-        .when(showPanels && enabled.includes("github"), el => el.child(panelButton("github", "GitHub", "mods/icon-tabs/github.svg")))
-        .when(showPanels && enabled.includes("vitals"), el => el.child(panelButton("vitals", "Vitals", "mods/icon-tabs/vitals.svg")))
-        .when(showPanels && enabled.includes("docker"), el => el.child(panelButton("docker", "Docker", "mods/icon-tabs/docker.svg")))
-        .when(showPanels && enabled.includes("cloudflare"), el => el.child(panelButton("cloudflare", "Cloudflare", "mods/cloudflare/cloud.svg")))
-        .when(showPanels && enabled.includes("ports"), el => el.child(panelButton("ports", "Ports", "mods/ports/icon.svg")))
-        .when(showPanels && enabled.includes("repo-health"), el => el.child(panelButton("repo-health", "Repos", "mods/repo-health/icon.svg")))
-        .when(showPanels && enabled.includes("cf-deploys"), el => el.child(panelButton("cf-deploys", "Deploys", "mods/cf-deploys/icon.svg")))
-        .when(showPanels && enabled.includes("docker-pro"), el => el.child(panelButton("docker-pro", "Docker Pro", "mods/docker-pro/icon.svg")))
-        .when(showPanels && enabled.includes("audio"), el => el.child(panelButton("audio", "Audio", "mods/audio/icon.svg")))
-        .when(showPanels && enabled.includes("tailscale"), el => el.child(panelButton("tailscale", "Tailscale", "mods/tailscale/icon.svg")))
-        .when(showPanels && enabled.includes("disk"), el => el.child(panelButton("disk", "Disk", "mods/disk/icon.svg")))
+        .when(enabled.includes("files"), el => el.child(panelSlot(panelButton("files", "Files", "mods/files/file.svg"))))
+        .when(enabled.includes("changes"), el => el.child(panelSlot(panelButton("changes", "Changes", "mods/changes/changes.svg"))))
+        .when(enabled.includes("git"), el => el.child(panelSlot(panelButton("git", "Git", "mods/workspace-chrome/git-branch.svg"))))
+        .when(enabled.includes("github"), el => el.child(panelSlot(panelButton("github", "GitHub", "mods/icon-tabs/github.svg"))))
+        .when(enabled.includes("vitals"), el => el.child(panelSlot(panelButton("vitals", "Vitals", "mods/icon-tabs/vitals.svg"))))
+        .when(enabled.includes("docker"), el => el.child(panelSlot(panelButton("docker", "Docker", "mods/icon-tabs/docker.svg"))))
+        .when(enabled.includes("cloudflare"), el => el.child(panelSlot(panelButton("cloudflare", "Cloudflare", "mods/cloudflare/cloud.svg"))))
+        .when(enabled.includes("ports"), el => el.child(panelSlot(panelButton("ports", "Ports", "mods/ports/icon.svg"))))
+        .when(enabled.includes("repo-health"), el => el.child(panelSlot(panelButton("repo-health", "Repos", "mods/repo-health/icon.svg"))))
+        .when(enabled.includes("cf-deploys"), el => el.child(panelSlot(panelButton("cf-deploys", "Deploys", "mods/cf-deploys/icon.svg"))))
+        .when(enabled.includes("docker-pro"), el => el.child(panelSlot(panelButton("docker-pro", "Docker Pro", "mods/docker-pro/icon.svg"))))
+        .when(enabled.includes("audio"), el => el.child(panelSlot(panelButton("audio", "Audio", "mods/audio/icon.svg"))))
+        .when(enabled.includes("tailscale"), el => el.child(panelSlot(panelButton("tailscale", "Tailscale", "mods/tailscale/icon.svg"))))
+        .when(enabled.includes("disk"), el => el.child(panelSlot(panelButton("disk", "Disk", "mods/disk/icon.svg"))))
         .child(button("panels-toggle",
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
           this.collapsed ? "Show panel buttons" : "Hide panel buttons",

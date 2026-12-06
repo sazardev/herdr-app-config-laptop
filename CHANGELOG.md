@@ -3,7 +3,11 @@
 ## Unreleased
 
 - The panel buttons in the tab bar fold away behind a small chevron on the
-  right (`icon-tabs`); the choice is remembered.
+  right (`icon-tabs`), with a native width/opacity transition; the choice is
+  remembered.
+- Native motion where it helps: usage bars slide to their value, the
+  Cloudflare traffic chart and Docker CPU sparks breathe when data changes.
+  All of it is declarative (no timers), so it costs no CPU when idle.
 
 ## v0.1.0
 

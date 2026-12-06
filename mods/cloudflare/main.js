@@ -191,6 +191,7 @@ export default class Cloudflare extends View {
         ? points.map((p, i) => div().id(`cf-bar-${i}`).flex_1().min_w(1).rounded_t(2)
             .h(Math.max(2, Math.round((p.requests / max) * (narrow ? 46 : 58))))
             .bg(p.requests ? t.accent : t.border)
+            .transition("height", { duration: 240, easing: "ease-out" })
             .tooltip(`${p.label}: ${fmtNum(p.requests)} requests · ${fmtBytes(p.bytes)}`))
         : [div().text_size(11.5).text_color(t.dim).child("No traffic in this range")]);
   }

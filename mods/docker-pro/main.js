@@ -254,7 +254,8 @@ export default class DockerPro extends View {
         const v = h[i - (12 - h.length)];
         return div().flex_1().min_w(1).rounded(1)
           .h(v === undefined ? 1 : Math.max(1, Math.round((Math.min(100, v) / 100) * 10)))
-          .bg(v === undefined ? t.border : v >= 80 ? t.ansi1 : v >= 40 ? t.ansi3 : t.accent);
+          .bg(v === undefined ? t.border : v >= 80 ? t.ansi1 : v >= 40 ? t.ansi3 : t.accent)
+          .transition("height", { duration: 180, easing: "ease-out" });
       }),
     );
   }

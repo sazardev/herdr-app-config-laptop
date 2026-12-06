@@ -55,10 +55,11 @@ export function metric(t, label, value, color) {
     .child(div().flex_none().max_w(190).truncate().text_size(size.second).text_color(color ?? t.foreground).child(value));
 }
 
-/** A thin usage bar. */
+/** A thin usage bar; its fill slides when the value changes. */
 export function bar(t, pct, color) {
   return div().flex_1().min_w(20).h(4).rounded(2).bg(t.border).overflow_hidden()
-    .child(div().h_full().w(`${Math.max(0, Math.min(100, pct))}%`).rounded(2).bg(color ?? t.accent));
+    .child(div().h_full().w(`${Math.max(0, Math.min(100, pct))}%`).rounded(2).bg(color ?? t.accent)
+      .transition("width", { duration: 260, easing: "ease-out" }));
 }
 
 /** green under warn, amber under danger, red above: the same thresholds everywhere. */
