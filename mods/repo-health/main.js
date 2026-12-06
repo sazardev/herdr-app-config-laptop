@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, home, theme, checking, window, run, spaces, pickFolder, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
 
 const POLL = 60000;
 
@@ -60,6 +60,7 @@ export default class RepoHealth extends View {
     this.repos = null;
     this.error = null;
     this.busy = false;
+    this.copied = null;
     this.width = 368;
     if (checking()) return;
     this.load(cx);
@@ -111,11 +112,27 @@ export default class RepoHealth extends View {
     else run("layout.hide", { id: "panel" });
   }
 
+  // Right-click a repo to copy its path; the footer says so for a moment.
+  copy(text, cx) {
+    cx.write_to_clipboard(text);
+    this.copied = "Copied";
+    cx.timer.after(1200, (cx) => {
+      if (!this.copied) return;
+      this.copied = null;
+      cx.notify();
+    });
+    cx.notify();
+  }
+
   row(t, r, cx) {
     return h_flex().id(`rh-${r.dir}`).h(28).flex_none().px(8).gap(7).items_center().rounded(7)
       .cursor_pointer().hover((s) => s.bg(t.hover))
-      .tooltip(`${r.dir}\n${r.branch}${r.ahead ? ` · ↑${r.ahead}` : ""}${r.behind ? ` · ↓${r.behind}` : ""}${r.dirty ? ` · ${r.dirty} changed` : ""}`)
+      .tooltip(`${r.dir}\n${r.branch}${r.ahead ? ` · ↑${r.ahead}` : ""}${r.behind ? ` · ↓${r.behind}` : ""}${r.dirty ? ` · ${r.dirty} changed` : ""}\nRight-click to copy the path`)
       .on_click(() => this.openRepo(r))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.copy(r.dir, cx);
+      })
       .child(div().flex_1().min_w(0).truncate().text_size(size.row).child(r.name))
       .when(!this.narrow && r.branch && r.branch !== "?" && r.branch !== "HEAD", (el) => el.child(div().flex_none().max_w(90).truncate()
         .text_size(size.meta).text_color(t.dim).child(r.branch)))
@@ -168,6 +185,7 @@ export default class RepoHealth extends View {
         ],
       }))
       .child(this.rootRow(t, cx))
-      .child(list);
+      .child(list)
+      .child(foot(t, this.repos ? `${this.repos.length} repos` : "", this.copied));
   }
 }

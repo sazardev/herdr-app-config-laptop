@@ -4,7 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Slider, SliderTrack, SliderIndicator, SliderThumb, SliderState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, chip, section, loading, errorBox, body, NARROW, size } from "./ui.js";
+import { head, iconButton, chip, section, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
 
 const POLL = 5000;
 
@@ -257,6 +257,9 @@ export default class Audio extends View {
           iconButton(t, "audio-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
-      .child(list);
+      .child(list)
+      .child(foot(t,
+        this.data ? `${this.data.sinks.length} outputs · ${this.data.streams.length} apps` : "",
+        this.data ? (this.data.cliampRunning ? "cliamp playing" : "cliamp off") : ""));
   }
 }

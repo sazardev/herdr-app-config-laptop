@@ -270,7 +270,7 @@ export default class Tabs extends View {
     };
     // The panel buttons fold away with a width/opacity transition (native, no timer).
     const panelSlot = (el) => div().flex_none().overflow_hidden()
-      .transition("width", { duration: 180, easing: "ease-out" })
+      .spring("width", { response: 240, damping: 1 })
       .transition("opacity", { duration: 140, easing: "ease-out" })
       .w(showPanels ? 32 : 0)
       .opacity(showPanels ? 1 : 0)

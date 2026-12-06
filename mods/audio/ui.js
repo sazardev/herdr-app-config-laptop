@@ -111,6 +111,14 @@ export function errorBox(t, title, message, actions = []) {
     .when(actions.length > 0, (el) => el.child(h_flex().gap(4).children(actions)));
 }
 
+/** The small line at the bottom of a panel: what it is doing, and a count or a
+ * short confirmation ("Copied") on the right. */
+export function foot(t, left, right) {
+  return h_flex().h(22).flex_none().px(8).gap(8).items_center().text_size(size.micro).text_color(t.dim)
+    .child(div().flex_1().min_w(0).truncate().child(left ?? ""))
+    .when(Boolean(right), (el) => el.child(div().flex_none().child(right)));
+}
+
 /** The scrollable body every panel uses. */
 export function body(id) {
   return v_flex().id(id).flex_1().min_h(0).overflow_y_scrollbar().mode("hover").pb(8).gap(12);

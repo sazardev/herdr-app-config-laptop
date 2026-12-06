@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { appHome, readTextFile, theme, checking, window, run, closeOverlay, props, exec, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, dot, tag, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, dot, tag, NARROW, size } from "./ui.js";
 
 const CONFIG_PATH = `${appHome()}/cloudflare.json`;
 const API = "https://api.cloudflare.com/client/v4";
@@ -52,6 +52,7 @@ export default class CloudflareDeploys extends View {
     this.error = null;
     this.loading = false;
     this.updatedAt = null;
+    this.copied = null;
     this.width = 368;
     if (checking()) return;
     this.load(cx);
@@ -119,12 +120,28 @@ export default class CloudflareDeploys extends View {
     else run("layout.hide", { id: "panel" });
   }
 
+  // Right-click a deploy to copy its name; the footer says so for a moment.
+  copy(text, cx) {
+    cx.write_to_clipboard(text);
+    this.copied = "Copied";
+    cx.timer.after(1200, (cx) => {
+      if (!this.copied) return;
+      this.copied = null;
+      cx.notify();
+    });
+    cx.notify();
+  }
+
   row(t, d) {
     const worker = d.kind === "worker";
     return h_flex().id(`cfd-${d.kind}-${d.name}`).h(28).flex_none().px(8).gap(7).items_center().rounded(7)
       .cursor_pointer().hover((s) => s.bg(t.hover))
-      .tooltip(`${worker ? "Worker" : "Pages"} · ${d.name}${d.note ? ` · ${d.note}` : ""}`)
+      .tooltip(`${worker ? "Worker" : "Pages"} · ${d.name}${d.note ? ` · ${d.note}` : ""}\nRight-click to copy the name`)
       .on_click(() => this.openDashboard(d))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.copy(d.name, cx);
+      })
       .child(dot(t, worker ? t.ansi3 : t.ansi6))
       .child(div().flex_1().min_w(0).truncate().text_size(size.row).child(d.name))
       .when(!this.narrow, (el) => el.child(tag(t, d.note || (worker ? "worker" : "pages"))))
@@ -166,6 +183,7 @@ export default class CloudflareDeploys extends View {
           iconButton(t, "cfd-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
-      .child(list);
+      .child(list)
+      .child(foot(t, this.deploys ? `${this.deploys.length} projects` : "", this.copied));
   }
 }

@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, home, theme, checking, window, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, NARROW, size } from "./ui.js";
+import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
 
 const POLL = 60000;
 const MAX_ENTRIES = 400;
@@ -293,8 +293,11 @@ export default class Disk extends View {
       .children(entries.map((e) =>
         h_flex().id(`disk-entry-${e.path}`).h(28).flex_none().px(8).gap(6).items_center().rounded(7).cursor_pointer()
           .hover((s) => s.bg(t.hover))
-          .tooltip(`${e.path}\n${fmtSize(e.size)}${e.dir ? "\nClick to open" : "\nClick to copy the path"}`)
-          .on_click((_e, cx) => e.dir ? this.go(e.path, cx) : this.copy(e.path, cx))
+          .tooltip(`${e.path}\n${fmtSize(e.size)}${e.dir ? "\nClick to open" : "\nClick to copy the path"}`)          .on_click((_e, cx) => e.dir ? this.go(e.path, cx) : this.copy(e.path, cx))
+          .on_mouse_down("right", (_e, cx) => {
+            cx.stop_propagation();
+            this.copy(e.path, cx);
+          })
           .child(svg(`mods/workspace-chrome/${e.dir ? "folder" : "file-text"}.svg`).size(12).flex_none().text_color(e.dir ? t.muted : t.dim))
           .child(div().flex_1().min_w(0).truncate().text_size(12).child(this.copied === e.path ? "copied" : e.name))
           .when(!narrow, (el) => el.child(bar(t, (e.size / max) * 100, e.dir ? t.accent : t.ansi4).w(28).flex_none()))
@@ -338,6 +341,9 @@ export default class Disk extends View {
             (_e, cx) => { this.loadStats(cx); this.ensureScan(cx, true); }, this.loading),
         ],
       }))
-      .child(list);
+      .child(list)
+      .child(foot(t,
+        this.cache[this.path] ? `${this.cache[this.path].entries.length} items · ${fmtSize(this.cache[this.path].total)}` : "",
+        this.copied ? "Copied" : ""));
   }
 }

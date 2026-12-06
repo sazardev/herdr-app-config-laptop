@@ -9,8 +9,13 @@
   Cloudflare traffic chart and Docker CPU sparks breathe when data changes,
   the loading screen has a breathing label, animated dots and an indeterminate
   line, armed (dangerous) actions and pings pulse, and the panel strip folds
-  with a width/opacity transition. All of it is declarative (no timers), so it
-  costs no CPU when idle.
+  with a spring. All of it is declarative (no timers), so it costs no CPU when
+  idle.
+- Every panel has the same quiet footer line (a count on the left, a short
+  confirmation such as "Copied" on the right).
+- Right-click copies the key value of a row in Ports (socket), Repo health
+  (path), Deploys (name), Docker Pro (container), Tailscale (IP) and Disk
+  (path).
 
 ## v0.1.0
 

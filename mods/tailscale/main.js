@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, loading, errorBox, body, dot, tag, section, NARROW, size } from "./ui.js";
+import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, NARROW, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -128,6 +128,10 @@ export default class Tailscale extends View {
   peer(t, p, cx) {
     const ping = this.pings[p.HostName];
     return v_flex().id(`ts-peer-${p.HostName}`).py(2).px(8).rounded(7).hover((s) => s.bg(t.hover))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.copy(p.ip, `peer-${p.HostName}`, cx);
+      })
       .child(h_flex().h(20).gap(7).items_center()
         .child(dot(t, p.Online ? t.ansi2 : t.dim))
         .child(div().flex_1().min_w(0).truncate().text_size(size.row).text_color(p.Online ? t.foreground : t.muted).child(p.HostName ?? "?"))
@@ -181,6 +185,7 @@ export default class Tailscale extends View {
           iconButton(t, "ts-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
-      .child(list);
+      .child(list)
+      .child(foot(t, this.data ? `${online}/${this.data.peers.length} peers online` : "", this.copied ? "Copied" : ""));
   }
 }

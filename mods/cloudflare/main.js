@@ -11,7 +11,7 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { theme, checking, window, exec, closeOverlay, props, run, settings } from "herdr";
 import {
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
-  chip, empty, loading, errorBox, body as kitBody, NARROW, size,
+  chip, empty, loading, errorBox, body as kitBody, foot, NARROW, size,
 } from "./ui.js";
 import { readConfig, writeConfig, loadAll, fmtNum, fmtBytes, ago } from "./api.js";
 
@@ -378,10 +378,9 @@ export default class Cloudflare extends View {
 
   footer(t) {
     const errors = this.data?.errors?.length ?? 0;
-    return h_flex().h(22).flex_none().px(8).gap(8).items_center().text_size(10.5).text_color(t.dim)
-      .child(div().flex_1().min_w(0).truncate()
-        .child(errors ? `${errors} section${errors === 1 ? "" : "s"} unavailable` : this.updatedAt ? `Updated ${clock(this.updatedAt)}` : "Not loaded"))
-      .child(div().flex_none().child("Read-only"));
+    return foot(t,
+      errors ? `${errors} section${errors === 1 ? "" : "s"} unavailable` : this.updatedAt ? `Updated ${clock(this.updatedAt)}` : "Not loaded",
+      "Read-only");
   }
 
   // ---- screens --------------------------------------------------------------

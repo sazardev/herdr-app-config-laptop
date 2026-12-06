@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, NARROW, size } from "./ui.js";
+import { head, iconButton, empty, loading, errorBox, body, foot, NARROW, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -47,6 +47,7 @@ export default class Ports extends View {
     this.busy = false;
     this.armed = null; // { pid, at }: the second click kills
     this.note = null;
+    this.copied = null;
     this.width = 368;
     if (checking()) return;
     this.load(cx);
@@ -104,6 +105,18 @@ export default class Ports extends View {
     else run("layout.hide", { id: "panel" });
   }
 
+  // Right-click a row to copy it; the footer says so for a moment.
+  copy(text, cx) {
+    cx.write_to_clipboard(text);
+    this.copied = "Copied";
+    cx.timer.after(1200, (cx) => {
+      if (!this.copied) return;
+      this.copied = null;
+      cx.notify();
+    });
+    cx.notify();
+  }
+
   killControl(t, row, cx) {
     if (!row.pid) return div().w(16).flex_none();
     const armed = this.armed?.pid === row.pid;
@@ -121,9 +134,13 @@ export default class Ports extends View {
     const where = [...r.addrs].join(", ");
     return h_flex().id(`port-${r.port}-${r.pid ?? r.name}`).h(28).flex_none().px(8).gap(8).items_center().rounded(7)
       .hover((s) => s.bg(t.hover))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.copy(`${r.name} :${r.port} ${r.pid ? `pid ${r.pid} ` : ""}${where}`, cx);
+      })
       .child(div().w(42).flex_none().text_size(12).font_medium().child(`:${r.port}`))
       .child(div().flex_1().min_w(0).truncate().text_size(size.row).text_color(t.muted)
-        .tooltip(`${r.name}${r.pid ? ` · pid ${r.pid}` : ""} · ${where}`).child(r.name))
+        .tooltip(`${r.name}${r.pid ? ` · pid ${r.pid}` : ""} · ${where}\nRight-click to copy`).child(r.name))
       .when(!this.narrow, (el) => el.child(div().flex_none().max_w(96).truncate().text_size(size.micro)
         .text_color(t.dim).tooltip(where).child(where)))
       .child(div().flex_none().text_size(size.meta).text_color(t.dim).child(r.pid ? String(r.pid) : "?"))
@@ -159,6 +176,7 @@ export default class Ports extends View {
           iconButton(t, "ports-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
         ],
       }))
-      .child(list);
+      .child(list)
+      .child(foot(t, this.rows ? `${this.rows.length} sockets` : "", this.copied));
   }
 }

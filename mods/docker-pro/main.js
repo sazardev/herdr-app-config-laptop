@@ -9,7 +9,7 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
 import {
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
-  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, NARROW, size,
+  dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, NARROW, size,
 } from "./ui.js";
 
 const POLL = 7000;
@@ -216,9 +216,18 @@ export default class DockerPro extends View {
   copyLogs(cx) {
     const text = (this.logs ?? []).join("\n");
     if (!text) return;
+    this.flashCopy(text, cx);
+  }
+
+  // Copy to the clipboard and say "Copied" in the footer for a moment.
+  flashCopy(text, cx) {
     cx.write_to_clipboard(text);
     this.copied = Date.now();
-    cx.timer.after(1500, (cx) => { this.copied = null; cx.notify(); });
+    cx.timer.after(1200, (cx) => {
+      if (!this.copied) return;
+      this.copied = null;
+      cx.notify();
+    });
     cx.notify();
   }
 
@@ -410,6 +419,10 @@ export default class DockerPro extends View {
       .when(!expanded, (el) => el.hover((s) => s.bg(t.hover)))
       .when(expanded, (el) => el.bg(t.surface))
       .cursor_pointer().on_click((_e, cx) => this.toggle(c, cx))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.flashCopy(c.Names ?? c.ID, cx);
+      })
       .child(h_flex().h(20).gap(7).items_center()
         .child(this.dot(t, stateColor(t, c.State)))
         .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(c.Names ?? c.ID))
@@ -452,10 +465,7 @@ export default class DockerPro extends View {
       .cursor_pointer().hover((s) => s.bg(t.hover))
       .tooltip(`${ref}\n${img.ID}\nCreated ${img.CreatedSince}`)
       .on_click((_e, cx) => {
-        cx.write_to_clipboard(ref);
-        this.copied = Date.now();
-        cx.timer.after(1500, (cx) => { this.copied = null; cx.notify(); });
-        cx.notify();
+        this.flashCopy(ref, cx);
       })
       .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(dangling ? t.dim : t.foreground).child(ref))
       .when(dangling, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.ansi3).child("dangling")))
@@ -559,10 +569,9 @@ export default class DockerPro extends View {
 
   footer(t) {
     const d = this.data;
-    return h_flex().h(22).flex_none().px(8).gap(8).items_center().text_size(10.5).text_color(t.dim)
-      .child(div().flex_1().min_w(0).truncate()
-        .child(d ? `${d.containers.filter((c) => c.State === "running").length}/${d.containers.length} running · ${d.images.length} images` : ""))
-      .child(div().flex_none().child(this.copied ? "Copied" : ""));
+    return foot(t,
+      d ? `${d.containers.filter((c) => c.State === "running").length}/${d.containers.length} running · ${d.images.length} images` : "",
+      this.copied ? "Copied" : "");
   }
 
   render(cx) {
