@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { Button, h_flex, Scrollbar, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
+import { spaces, panes, checking, run, openOverlay, theme, window, shared, setShared, layout, settings, layoutOptions } from "herdr";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 
@@ -168,6 +168,8 @@ export default class Tabs extends View {
 
   render(cx) {
     const t = theme();
+    // The layout's own switches (Settings > Look) for what the bar shows.
+    const opts = layoutOptions() ?? {};
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
     const active = shown.findIndex(tab => tab.active);
@@ -193,21 +195,22 @@ export default class Tabs extends View {
     const enabled = shared("workspace.panels") ?? ["files", "changes", "git", "github", "vitals", "docker"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
-    const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
+    const captions = w?.buttons && opts.appbar_window_buttons !== false ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
     const restore = sidebar?.hidden ? 28 : 0;
     const compact = rowWidth - Math.max(11, lightsPadding) - 12 - captions - restore - 28 < 90;
     const left = Math.max(compact ? 4 : 11, lightsPadding);
     const right = compact ? 4 : 12;
-    const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
-    const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
+    const captionWidth = w?.buttons && opts.appbar_window_buttons !== false && compact ? 3 * 20 + 2 * 4 : captions;
+    const tabRoom = rowWidth - left - right - restore - captionWidth - (opts.appbar_new_tab !== false ? 28 : 0);
     // Keep room for the active tab before giving any of it to the panels.
     const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
     const iconWidths = enabled.filter(panel => ["files", "changes", "git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk"].includes(panel)).length * 32;
     const panelLabels = false;
     const panelIcons = true;
-    const showPanels = panelIcons && !this.collapsed;
+    const panelStrip = opts.appbar_panel_buttons !== false;
+    const showPanels = panelIcons && panelStrip && !this.collapsed;
     const toggleWidth = 24;
-    const panelWidth = panelLabels ? panelWidths : panelIcons ? (showPanels ? iconWidths : 0) + toggleWidth : 0;
+    const panelWidth = panelLabels ? panelWidths : panelIcons ? (panelStrip ? toggleWidth : 0) + (showPanels ? iconWidths : 0) : 0;
     const tabWidth = tabRoom - panelWidth;
     const narrowTab = tabWidth < 145;
 
@@ -312,11 +315,11 @@ export default class Tabs extends View {
         .when(enabled.includes("audio"), el => el.child(panelSlot(panelButton("audio", "Audio", "mods/audio/icon.svg"))))
         .when(enabled.includes("tailscale"), el => el.child(panelSlot(panelButton("tailscale", "Tailscale", "mods/tailscale/icon.svg"))))
         .when(enabled.includes("disk"), el => el.child(panelSlot(panelButton("disk", "Disk", "mods/disk/icon.svg"))))
-        .child(button("panels-toggle",
+        .when(panelStrip, el => el.child(button("panels-toggle",
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
           this.collapsed ? "Show panel buttons" : "Hide panel buttons",
-          (_e, cx) => this.togglePanels(cx), false, 24))
-        .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
+          (_e, cx) => this.togglePanels(cx), false, 24)))
+        .when(w?.buttons && opts.appbar_window_buttons !== false, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))
           .child(button("close-window", windowIcon("close"), "Close window", () => run("window.close"), !windows, captionSize)))));

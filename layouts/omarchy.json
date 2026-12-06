@@ -192,6 +192,18 @@
           "label": "Folded"
         }
       ]
+    },
+    "appbar_panel_buttons": {
+      "kind": "switch",
+      "label": "Panel buttons in the app bar",
+      "description": "The panel icons on the right of the tab bar (the chevron still folds them).",
+      "default": true
+    },
+    "appbar_window_buttons": {
+      "kind": "switch",
+      "label": "Window buttons",
+      "description": "Minimize, maximize and close at the far right.",
+      "default": true
     }
   },
   "type": "row",

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- App bar switches in Settings > Look (from the Omarchy layout's options):
+  show the panel buttons, the window buttons. The chevron still folds the
+  panel strip.
 - Ports: sort chips in the header (`port` / `name`), remembered.
 - Disk: copy the current path and open a terminal in it, from the Folders
   heading.
