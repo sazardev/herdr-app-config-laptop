@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
 
+- **Sessions** mod in the app bar: remembers the open agent sessions
+  (opencode, Claude, …) per space, tab and folder and restores them after a
+  restart by typing the resume command into the same terminal (or opening a
+  tab), with an optional auto-restore.
 - Performance: a panel polls only while it is the one in front (the column is
   shown and it is the stack's active child; overlays count as shown), and
   Ports, Repo health, Disk, Tailscale and Audio skip the redraw when their
