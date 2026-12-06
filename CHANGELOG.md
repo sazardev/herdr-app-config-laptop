@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The panel buttons in the tab bar fold away behind a small chevron on the
+  right (`icon-tabs`); the choice is remembered.
+
 ## v0.1.0
 
 First release of the personal panel mods, all in the right sidebar of the
