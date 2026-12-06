@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1
+
+- Docs: the Sessions spec records the detailed verification (real persisted
+  sessions, layout shape, the restore logic cases, and what still needs a
+  real restart).
+
 ## v0.2.0
 
 - **Sessions** mod in the app bar: remembers the open agent sessions

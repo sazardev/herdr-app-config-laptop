@@ -72,10 +72,21 @@ during the same run is not reopened behind the person's back).
 
 ## Verification
 
-- The store filled with the real running sessions (opencode agents in
-  `~/Projects/sazardev`, `~/.config/herdr-app`, `~/melinoe`, …) with their
-  space, tab and folder.
-- The popup was opened with `mod.open` and rendered (empty state, no items
-  passed).
-- A full restore needs a reboot or a closed terminal, so it was not executed
-  against real agents.
+- `herdr-app check mods/sessions`: passes.
+- The store filled with the real running sessions: 7 items with their space,
+  tab, folder and title (opencode agents in `~/Projects/sazardev`,
+  `~/.config/herdr-app`, `~/melinoe`, `~/Projects/sazardev-notes`, …).
+- The layout check: the app bar is a `row` of `["sessions", "tabs"]`, 46 px,
+  `resizable: false`, `window_drag` on the row, and the layout root has only
+  `sidebar` and `work`.
+- The restore logic ran in node with the exact functions, 7 cases: nothing to
+  restore when every session is live, already-restored items excluded, no
+  previous snapshot, `opencode --continue`, `claude --continue`, an unknown
+  agent relaunching as is, and an agent missing from `knownAgents` using its
+  key.
+- `hc send <terminal> <text>` is "pasted, then submitted with Enter" (its
+  `--help`), and a terminal keeps its address across a restart: that is the
+  resume mechanism.
+- Not verified: a real restore needs a reboot or a closed terminal with a
+  live session, and a live screenshot of the popup needs the Herdr window.
+  Both were left for the next real restart.
