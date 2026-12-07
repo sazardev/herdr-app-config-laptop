@@ -342,7 +342,7 @@ export default class Tabs extends View {
           (_e, cx) => this.togglePanels(cx), false, 24)
           .on_mouse_down("right", (_e, cx) => {
             cx.stop_propagation();
-            openOverlay({ mod: "appbar-settings", kind: "popup", width: 260, height: 470 });
+            openOverlay({ mod: "appbar-settings", kind: "popup", width: 260, height: 500 });
           })))
         .when(w?.buttons && !off(opts.appbar_window_buttons), el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))

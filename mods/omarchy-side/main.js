@@ -53,12 +53,12 @@ export default class SheetSide extends View {
   agentsTitle(t) {
     const list = agents();
     const needs = groupedBySpace() ? list.filter(a => a.status === "blocked").length : 0;
-    return h_flex().gap(6).items_center().child("Agents")
+    return h_flex().gap(6).items_center()
       .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs} ${needs === 1 ? "needs" : "need"} you`)));
   }
 
-  heading(t, title) {
-    return h_flex().h(30).flex_none().px(8).items_center().justify_between()
+  heading(t, title, height = 30) {
+    return h_flex().h(height).flex_none().px(8).items_center().justify_between()
       .text_size(11.5).font_medium().text_color(t.dim).child(title);
   }
 
@@ -103,7 +103,7 @@ export default class SheetSide extends View {
         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
       })
       .when(searchRow, el => el.child(h_flex().flex_none().px(8).child(this.search(t, mac, width))))
-      .child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8)
+      .child(this.heading(t, "", 8).mx(narrow ? 0 : 8)
         .when(narrow, el => el.justify_center().px(0)))
       .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
@@ -118,7 +118,7 @@ export default class SheetSide extends View {
 
   agentList(t, narrow) {
     return v_flex().size_full().min_h(0).text_size(13)
-      .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(6)))
+      .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t), agents().some(a => a.status === "blocked") && groupedBySpace() ? 24 : 8).mx(8).mt(2)))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")
         .child("Agents show up here once they report their status.")))

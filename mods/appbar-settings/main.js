@@ -116,6 +116,8 @@ export default class AppbarSettings extends View {
         .children(PANELS.map(([key, label]) => this.row(t, key, label, cx)))
         .child(this.heading(t, "Window"))
         .child(this.row(t, "appbar_window_buttons", "Window buttons", cx))
+        .child(this.heading(t, "Sessions"))
+        .child(this.row(t, "appbar_sessions", "Sessions button", cx))
       : v_flex().px(2).py(6).text_size(11.5).text_color(t.dim).child("Reading settings…");
     return v_flex().id("appbar-settings").size_full().min_h(0).bg(t.popover).text_color(t.foreground)
       .child(h_flex().h(30).px(2).gap(6).items_center()

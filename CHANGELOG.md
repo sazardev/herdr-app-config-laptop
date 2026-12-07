@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.0
+
+- Sidebar: the Spaces and Agents headings are gone (the “N need you” count
+  still shows when agents are blocked), and the lists sit closer to the top.
+- The Sessions button can be put away: a new **Sessions button** option in
+  Settings > Look and the App bar options popup shows or hides it. The
+  Sessions mod keeps tracking and auto-restoring while hidden.
+- settings.json turns the window buttons off.
+
 ## v0.2.1
 
 - Docs: the Sessions spec records the detailed verification (real persisted

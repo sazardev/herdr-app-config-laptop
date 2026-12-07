@@ -8,7 +8,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import {
   agents, panes, spaces, hc, theme, checking, window, knownAgents,
-  openOverlay, closeOverlay, props, run,
+  layoutOptions, openOverlay, closeOverlay, props, run,
 } from "herdr";
 import { chip, empty, dot, tag } from "./ui.js";
 
@@ -184,6 +184,8 @@ export default class Sessions extends View {
   render(cx) {
     const t = theme();
     if (this.isPanel) return this.panel(t, cx);
+    // App bar settings can put the button away; the mod keeps its work.
+    if (layoutOptions()?.appbar_sessions === "hide") return div().size_full();
     const count = this.restorable().length;
     return h_flex().id("sessions-toggle").size_full().px(3).items_center().justify_center()
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())

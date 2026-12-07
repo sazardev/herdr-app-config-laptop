@@ -434,6 +434,38 @@
           "label": "Hide"
         }
       ]
+    },
+    "appbar_sessions": {
+      "kind": "choice",
+      "label": "Sessions button",
+      "description": "The session history button at the left of the tab row.",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ],
+      "set": {
+        "show": {
+          "sessions": {
+            "size": {
+              "px": 30
+            }
+          }
+        },
+        "hide": {
+          "sessions": {
+            "size": {
+              "px": 1
+            }
+          }
+        }
+      }
     }
   },
   "type": "row",
