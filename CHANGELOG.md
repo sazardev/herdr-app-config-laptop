@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `cmdhelp` overlay (`ctrl-shift-h`, or "Help: all commands & shortcuts"
+  in the palette): every Herdr command with its arguments, bound keys
+  and description in one searchable screen; Enter copies the
+  `herdr-app do …` invocation.
+
 ## v0.4.0
 
 - Docker (simple panel): fixed the result check (`exit_code` → `code`), which

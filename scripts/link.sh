@@ -41,7 +41,7 @@ link "$REPO/layouts/omarchy.svg" "$LIVE/layouts/omarchy.svg"
 for t in omarchy omarchy-dark atom-one-dark win98; do
   link "$REPO/themes/$t.json" "$LIVE/themes/$t.json"
 done
-PERSONAL_MODS="appbar-settings audio cf-deploys clipboard cloudflare disk docker docker-pro
+PERSONAL_MODS="appbar-settings audio cf-deploys clipboard cloudflare cmdhelp disk docker docker-pro
 github git-panel icon-tabs omarchy-side palette-pro ports repo-health services sessions
 tailscale top updates vitals ai-usage notes"
 for m in $PERSONAL_MODS; do

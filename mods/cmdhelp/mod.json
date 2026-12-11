@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "All commands",
+  "overlay": { "width": 680, "height": 560 },
+  "palette": [
+    {
+      "title": "Help: all commands & shortcuts",
+      "command": "mod.open",
+      "args": { "name": "cmdhelp" },
+      "words": "help shortcuts keybindings commands reference"
+    }
+  ]
+}

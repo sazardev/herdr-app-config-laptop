@@ -24,7 +24,7 @@ mapfile -t HASHES < <(md5sum "$REPO"/mods/cloudflare/ui.js "$REPO"/mods/cf-deplo
   "$REPO"/mods/audio/ui.js "$REPO"/mods/tailscale/ui.js "$REPO"/mods/disk/ui.js \
   "$REPO"/mods/sessions/ui.js "$REPO"/mods/vitals/ui.js "$REPO"/mods/top/ui.js \
   "$REPO"/mods/services/ui.js "$REPO"/mods/updates/ui.js "$REPO"/mods/clipboard/ui.js \
-  "$REPO"/mods/notes/ui.js "$REPO"/mods/ai-usage/ui.js 2>/dev/null | awk '{print $1}' | sort -u)
+  "$REPO"/mods/notes/ui.js "$REPO"/mods/ai-usage/ui.js "$REPO"/mods/cmdhelp/ui.js 2>/dev/null | awk '{print $1}' | sort -u)
 if [ "${#HASHES[@]}" -eq 1 ]; then ok "ui.js identical (${HASHES[0]})"; else bad "ui.js copies diverge: ${HASHES[*]}"; fi
 
 echo "== mods load (herdr-app check) =="
