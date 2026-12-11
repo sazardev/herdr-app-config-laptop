@@ -1,7 +1,7 @@
 {
   "place": "none",
   "title": "App bar options",
-  "overlay": { "width": 260, "height": 470 },
+  "overlay": { "width": 300, "height": 640 },
   "palette": [
     {
       "title": "App bar options",

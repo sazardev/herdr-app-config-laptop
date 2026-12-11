@@ -90,6 +90,15 @@ container), verified, and reverted.
 | Panel shows the old version | a `touch` did not reload it | save the file (real content change) |
 | Panel shows the old version after editing through a symlink | the watcher misses changes made outside `~/.config/herdr-app/` and stack children stay alive | `herdr-app do app.restart` (terminals keep running) |
 
+## Themes follow Omarchy
+
+`themes/omarchy-dark.json` and `themes/omarchy.json` are generated from the
+Omarchy Mecha Green palettes (`~/.config/omarchy/themes/mecha-green[-light]/colors.toml`)
+by `scripts/sync-omarchy-theme.py`. After changing those palettes, run the
+script and re-apply with `herdr-app do app.theme --name omarchy-dark`
+(or `omarchy` for the light one). Chrome colors are fixed mixes of the
+palette tokens; the script documents each recipe.
+
 ## Layout housekeeping
 
 - `layouts/.state/` holds clicks (sizes, shown/hidden, active stack child).

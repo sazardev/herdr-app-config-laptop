@@ -34,6 +34,14 @@ All of these live in the right sidebar panel (`panel-body` in
 | `audio` | Audio | PipeWire output, master volume, sinks, app streams, cliamp |
 | `tailscale` | Tailscale | This machine, exit node, peers, ping |
 | `disk` | Disk | Filesystems, swap, devices, btrfs, folder browser |
+| `top` | Processes | Busiest programs by cpu/mem, two-click kill |
+| `services` | Services | Failed systemd units first, then running, expandable status |
+| `updates` | Updates | Pacman packages with a newer version |
+
+The command palette is `mods/palette-pro` (its own copy of the frame
+palette, boosted with one-tap panel entries); `ctrl-shift-p` opens it.
+The Herdr themes are generated from the Omarchy Mecha Green palettes by
+`scripts/sync-omarchy-theme.py`.
 
 Plus `appbar-settings`, a popup (right-click the tab bar chevron) with radio
 options for which app bar buttons show.

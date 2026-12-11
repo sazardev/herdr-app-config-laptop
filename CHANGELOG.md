@@ -21,6 +21,19 @@
   `mods/workspace-chrome/refresh.svg`, which does not exist; they now use
   `mods/github/icons/refresh.svg`. The Git panel's discard (`undo.svg`)
   asset moved into `mods/git-panel/icons/` for the same reason.
+- Themes are generated now: `scripts/sync-omarchy-theme.py` derives
+  `themes/omarchy-dark.json` and `themes/omarchy.json` from the Omarchy
+  Mecha Green `colors.toml` palettes instead of hand-edited copies.
+- The config popup (right-click the fold chevron) grew a Look section:
+  pane gaps, theme picker and panel width, next to the app bar toggles.
+- New panels: **Processes** (busiest programs, cpu/mem sort, two-click
+  kill), **Services** (failed first, then running, expandable status)
+  and **Updates** (pacman packages with newer versions). Each has its
+  own app bar switch like the others.
+- Command palette pro (`mods/palette-pro`, `ctrl-shift-p`): the frame
+  palette as a personal mod, boosted with `Panel: …` entries for every
+  sidebar panel (with icons), hover selection sync, Home/End and a
+  12-row list.
 
 ## v0.3.0
 

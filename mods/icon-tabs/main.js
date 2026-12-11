@@ -49,7 +49,7 @@ function savedPanels() {
   return {};
 }
 
-const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk"];
+const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk", "top", "services", "updates"];
 // Panel id -> the Settings > Look switch that shows or hides its bar button.
 const PANEL_OPTS = {
   files: "appbar_files",
@@ -66,6 +66,9 @@ const PANEL_OPTS = {
   audio: "appbar_audio",
   tailscale: "appbar_tailscale",
   disk: "appbar_disk",
+  top: "appbar_top",
+  services: "appbar_services",
+  updates: "appbar_updates",
 };
 function enableRestore() {
   if (shared("layout") !== "omarchy") return;
@@ -336,13 +339,16 @@ export default class Tabs extends View {
         .when(enabled.includes("audio"), el => el.child(panelSlot(panelButton("audio", "Audio", "mods/audio/icon.svg"), panelOn("audio"))))
         .when(enabled.includes("tailscale"), el => el.child(panelSlot(panelButton("tailscale", "Tailscale", "mods/tailscale/icon.svg"), panelOn("tailscale"))))
         .when(enabled.includes("disk"), el => el.child(panelSlot(panelButton("disk", "Disk", "mods/disk/icon.svg"), panelOn("disk"))))
+        .when(enabled.includes("top"), el => el.child(panelSlot(panelButton("top", "Processes", "mods/top/icon.svg"), panelOn("top"))))
+        .when(enabled.includes("services"), el => el.child(panelSlot(panelButton("services", "Services", "mods/services/icon.svg"), panelOn("services"))))
+        .when(enabled.includes("updates"), el => el.child(panelSlot(panelButton("updates", "Updates", "mods/updates/icon.svg"), panelOn("updates"))))
         .when(panelStrip, el => el.child(button("panels-toggle",
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
           `${this.collapsed ? "Show" : "Hide"} panel buttons · right-click for options`,
           (_e, cx) => this.togglePanels(cx), false, 24)
           .on_mouse_down("right", (_e, cx) => {
             cx.stop_propagation();
-            openOverlay({ mod: "appbar-settings", kind: "popup", width: 260, height: 500 });
+            openOverlay({ mod: "appbar-settings", kind: "popup", width: 300, height: 640 });
           })))
         .when(w?.buttons && !off(opts.appbar_window_buttons), el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))

@@ -419,6 +419,51 @@
         }
       ]
     },
+    "appbar_top": {
+      "kind": "choice",
+      "label": "Panel: Processes",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "appbar_services": {
+      "kind": "choice",
+      "label": "Panel: Services",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "appbar_updates": {
+      "kind": "choice",
+      "label": "Panel: Updates",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
     "appbar_window_buttons": {
       "kind": "choice",
       "label": "Window buttons",
@@ -719,6 +764,27 @@
                           "type": "block",
                           "content": {
                             "mod": "disk"
+                          }
+                        },
+                        {
+                          "id": "top",
+                          "type": "block",
+                          "content": {
+                            "mod": "top"
+                          }
+                        },
+                        {
+                          "id": "services",
+                          "type": "block",
+                          "content": {
+                            "mod": "services"
+                          }
+                        },
+                        {
+                          "id": "updates",
+                          "type": "block",
+                          "content": {
+                            "mod": "updates"
                           }
                         }
                       ],

@@ -15,7 +15,10 @@
       "appbar_panel_buttons": "show",
       "appbar_files": "show",
       "appbar_window_buttons": "hide",
-      "appbar_sessions": "hide"
+      "appbar_sessions": "hide",
+      "appbar_top": "show",
+      "appbar_services": "show",
+      "appbar_updates": "show"
     }
   }
 }
