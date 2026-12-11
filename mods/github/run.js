@@ -50,8 +50,8 @@ export class RunView {
         .on_click((_e, cx) => { this.open[j.name] = !open; cx.notify(); })
         .child(glyph(open ? "chevron-down" : "chevron-right", 14, t.muted))
         .child(glyphOf(g, 16, color, t))
-        .child(div().flex_1().min_w(0).truncate().text_size(13).font_semibold().child(j.name))
-        .when(Boolean(j.startedAt && j.completedAt), (e) => e.child(div().text_size(12).text_color(t.muted).child(duration(j.startedAt, j.completedAt))))
+        .child(div().flex_1().min_w(0).truncate().text_size(12.5).font_semibold().child(j.name))
+        .when(Boolean(j.startedAt && j.completedAt), (e) => e.child(div().text_size(11.5).text_color(t.muted).child(duration(j.startedAt, j.completedAt))))
         .child(button(`job-open-${j.databaseId}`, "", t, () => openUrl(j.url), { icon: "external", invisible: true, small: true, tooltip: "Open job on GitHub" })))
       .when(open, (e) => e.child(v_flex().py(4).bg(t.background).children((j.steps ?? []).map((s, n) => {
         const [sg, sc] = runState(s, p), bad = /failure/.test(s.conclusion ?? "");
@@ -66,12 +66,12 @@ export class RunView {
   render(cx) {
     const t = theme(), p = primer(t), r = this.run, [g, color, label] = runState(r, p);
     const failing = (this.jobs ?? []).some((j) => /failure|timed_out|cancelled/.test(j.conclusion ?? ""));
-    return v_flex().id("run").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(14)
+    return v_flex().id("run").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(12.5)
       .child(v_flex().flex_none().px(32).pt(14).pb(18).gap(12).border_b(1).border_color(t.border)
         .child(h_flex().h(32).gap(8).items_center()
-          .child(glyph("actions", 14, t.muted)).child(div().text_size(13).text_color(t.muted).child(`${r.repo} · ${r.workflowName}`))
-          .child(div().flex_1().min_w(0).text_size(12).text_color(p.closed).truncate().child(this.error ?? ""))
-          .when(this.loading || Boolean(this.busy), (e) => e.child(h_flex().gap(6).items_center().text_size(12).text_color(t.muted).child(spinner(12, t.working)).child(this.busy ?? "Loading")))
+          .child(glyph("actions", 14, t.muted)).child(div().text_size(12.5).text_color(t.muted).child(`${r.repo} · ${r.workflowName}`))
+          .child(div().flex_1().min_w(0).text_size(11.5).text_color(p.closed).truncate().child(this.error ?? ""))
+          .when(this.loading || Boolean(this.busy), (e) => e.child(h_flex().gap(6).items_center().text_size(11.5).text_color(t.muted).child(spinner(12, t.working)).child(this.busy ?? "Loading")))
           .when(!this.loading && !this.busy, (e) => e.child(button("refresh", "", t, (_e, cx) => this.load(cx), { icon: "refresh", tooltip: "Refresh" })))
           .child(button("github", "", t, () => openUrl(r.url), { icon: "external", tooltip: "Open on GitHub" }))
           .when(failing, (e) => e.child(button("rerun", "Re-run failed jobs", t, (_e, cx) => this.rerun(cx, true), { icon: "refresh", enabled: !this.busy })))
@@ -80,20 +80,20 @@ export class RunView {
             .child(button("brief", "Copy brief", t, (_e, cx) => copied(cx, this.brief(), "CI brief copied", `${r.workflowName} · ${r.headBranch}`), { icon: "brief" }))
             .child(button("agent", "Fix with agent", t, () => pickAgent({ name: `CI ${r.workflowName} ${r.repo.split("/")[1]}`, brief: this.brief(), folder: this.local?.folder ?? null, space: this.local?.space ?? null }), { primary: true, icon: "agent" })))
           .child(button("close", "", t, () => closeOverlay(this.overlay), { icon: "close", invisible: true, tooltip: "Close (Esc)" })))
-        .child(h_flex().gap(10).items_center().child(glyphOf(g, 22, color, t)).child(div().flex_1().min_w(0).text_size(24).truncate().child(r.displayTitle)))
-        .child(h_flex().gap(14).flex_wrap().text_size(13).text_color(t.muted)
+        .child(h_flex().gap(10).items_center().child(glyphOf(g, 22, color, t)).child(div().flex_1().min_w(0).text_size(18).truncate().child(r.displayTitle)))
+        .child(h_flex().gap(14).flex_wrap().text_size(12.5).text_color(t.muted)
           .child(div().text_color(color).font_semibold().child(label))
           .child(div().child(`#${r.number} · attempt ${r.attempt ?? 1}`))
-          .child(h_flex().gap(5).items_center().child(glyph("branch", 13, t.muted)).child(div().font_family("JetBrains Mono").text_size(12).child(r.headBranch)))
-          .child(h_flex().gap(5).items_center().child(glyph("commit", 13, t.muted)).child(div().font_family("JetBrains Mono").text_size(12).child(String(r.headSha ?? "").slice(0, 7))))
+          .child(h_flex().gap(5).items_center().child(glyph("branch", 13, t.muted)).child(div().font_family("JetBrains Mono").text_size(11.5).child(r.headBranch)))
+          .child(h_flex().gap(5).items_center().child(glyph("commit", 13, t.muted)).child(div().font_family("JetBrains Mono").text_size(11.5).child(String(r.headSha ?? "").slice(0, 7))))
           .child(div().child(`${r.event} · ${ago(r.createdAt)}`))
           .when(Boolean(r.startedAt && r.updatedAt) && r.status === "completed", (e) => e.child(div().child(`took ${duration(r.startedAt ?? r.createdAt, r.updatedAt)}`)))))
       .child(v_flex().id("run-body").flex_1().min_h(0).overflow_y_scrollbar().px(32).py(20).gap(10)
         .when(!this.jobs, (e) => e.child(div().text_color(t.muted).child("Loading jobs…")))
         .children((this.jobs ?? []).map((j) => this.job(j, t, cx)))
-        .when(Boolean(this.log), (e) => e.child(div().pt(14).text_size(14).font_semibold().child("Failure log")).child(div().text_size(12).text_color(t.muted).child("The lines around the errors; the brief carries the same excerpt."))
+        .when(Boolean(this.log), (e) => e.child(div().pt(14).text_size(12.5).font_semibold().child("Failure log")).child(div().text_size(11.5).text_color(t.muted).child("The lines around the errors; the brief carries the same excerpt."))
           .child(div().id("log").flex_none().max_h(420).overflow_y_scrollbar().p(12).rounded(6).bg(t.raised).border_1().border_color(t.border)
             .font_family("JetBrains Mono").text_size(11.5).text_color(t.foreground).child(this.log)))
-        .when(this.log === "" && failing, (e) => e.child(div().text_size(12).text_color(t.muted).child("The log could not be read; the brief points the agent to gh run view --log-failed."))));
+        .when(this.log === "" && failing, (e) => e.child(div().text_size(11.5).text_color(t.muted).child("The log could not be read; the brief points the agent to gh run view --log-failed."))));
   }
 }

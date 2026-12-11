@@ -58,7 +58,7 @@ export class Board {
         .when(Boolean(changes), (e) => e.child(button(`changes-${key}`, "Changes", t, (_e, cx) => { cx.stop_propagation(); showChanges(changes); }, { icon: "diff", invisible: true, small: true, tooltip: "Review the agent’s commits" })))
         .when(cleanup, (e) => e.child(button(`cleanup-${key}`, "Clean up", t, (_e, cx) => { cx.stop_propagation(); cleanUp(key, this.work[key]); }, { icon: "close", invisible: true, small: true, tooltip: "Remove the agent’s worktree, and its branch if merged" })))
         .child(button(`move-${key}`, "", t, () => stageMenu(key), { icon: "chevron-down", invisible: true, small: true, tooltip: "Move to…" })))
-      .child(div().text_size(13).font_semibold().text_color(t.foreground).child(item.title))
+      .child(div().text_size(12.5).font_semibold().text_color(t.foreground).child(item.title))
       .when(item.labels?.length > 0, (e) => e.child(h_flex().gap(4).flex_wrap().children(item.labels.slice(0, 3).map((l) => labelChip(l, t, true)))))
       .child(h_flex().gap(6).items_center().text_size(11).text_color(t.dim)
         .when(Boolean(why) && stage !== "todo", (e) => e.child(h_flex().gap(4).items_center().text_color(tone).font_semibold()
@@ -73,23 +73,23 @@ export class Board {
     return v_flex().flex_1().min_w(0).h_full().rounded(10).bg(t.raised).border_1().border_color(t.border).overflow_hidden()
       .child(h_flex().flex_none().h(40).px(12).gap(8).items_center().border_b(1).border_color(t.border)
         .child(div().size(8).rounded(4).bg(p[TONE[k]]))
-        .child(div().text_size(13).font_semibold().child(label))
-        .child(div().text_size(12).text_color(t.muted).child(String(cards.length))))
+        .child(div().text_size(12.5).font_semibold().child(label))
+        .child(div().text_size(11.5).text_color(t.muted).child(String(cards.length))))
       .child(v_flex().id(`col-${k}`).flex_1().min_h(0).overflow_y_scrollbar().p(8).gap(8)
         .children(cards.slice(0, n).map((c) => this.card(c, t)))
         .when(cards.length > n, (e) => e.child(h_flex().flex_none().justify_center().py(4)
           .child(button(`more-${k}`, `Show ${Math.min(PAGE, cards.length - n)} more · ${cards.length - n} left`, t, (_e, cx) => { this.shown[k] = n + PAGE; cx.notify(); }, { small: true }))))
-        .when(cards.length === 0, (e) => e.child(div().py(16).text_size(12).text_color(t.dim).text_center().child("Nothing here"))));
+        .when(cards.length === 0, (e) => e.child(div().py(16).text_size(11.5).text_color(t.dim).text_center().child("Nothing here"))));
   }
 
   render(cx) {
     const t = theme();
     const changed = shared("github.changed");
     if (changed?.at && changed.at !== this.changedAt) { this.changedAt = changed.at; this.load(cx); }
-    const frame = v_flex().id("board").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
+    const frame = v_flex().id("board").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(12.5)
       .child(h_flex().flex_none().h(52).px(20).gap(8).items_center().border_b(1).border_color(t.border)
-        .child(glyph("project", 16, t.muted)).child(div().text_size(15).font_semibold().child(this.repo)).child(div().text_size(13).text_color(t.muted).child("Board"))
-        .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(primer(t).closed).child(this.items && this.error ? this.error : ""))
+        .child(glyph("project", 16, t.muted)).child(div().text_size(12.5).font_semibold().child(this.repo)).child(div().text_size(12.5).text_color(t.muted).child("Board"))
+        .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(primer(t).closed).child(this.items && this.error ? this.error : ""))
         .child(div().text_size(11.5).text_color(t.dim).child("Right-click a card to move it"))
         .child(this.loading ? div().px(7).child(spinner(14, t.muted)) : button("refresh", "", t, (_e, cx) => this.load(cx), { icon: "refresh", invisible: true, tooltip: "Refresh" }))
         .child(button("close-board", "", t, () => closeOverlay(this.overlay), { icon: "close", invisible: true, tooltip: "Close (Esc)" })));
@@ -113,7 +113,7 @@ export function renderStageMenu({ key }, overlay, t) {
   const row = (id, label, on, pick) => h_flex().id(id).h(32).flex_none().px(8).gap(8).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover))
     .on_click(() => { pick(); closeOverlay(overlay); })
     .child(div().size(14).flex_none().when(on, (e) => e.child(glyph("check", 14, t.foreground)))).child(div().child(label));
-  return v_flex().id("stage-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(13)
+  return v_flex().id("stage-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(12.5)
     .children(STAGES.filter(([k]) => k !== "done").map(([k, label]) => row(`stage-${k}`, label, mark?.by === "hand" && mark.stage === k, () => setWork(key, k))))
     .child(div().h(1).my(3).bg(t.border))
     .child(row("stage-auto", "Auto", !mark || mark.by !== "hand", () => setWork(key, null)));

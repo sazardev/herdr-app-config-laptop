@@ -26,7 +26,7 @@ export function head(t, { icon, title, aside, buttons = [], tint = true }) {
     .when(Boolean(icon), (el) => el.child(
       tint ? svg(icon).size(14).flex_none().text_color(t.dim) : image(icon).size(14).flex_none(),
     ))
-    .child(div().flex_none().text_size(size.row).font_medium().child(title))
+    .child(div().flex_1().min_w(0).truncate().text_size(size.row).font_medium().tooltip(title).child(title))
     .when(Boolean(aside), (el) => el.child(div().flex_none().text_size(size.meta).text_color(t.dim).child(aside)))
     .child(div().flex_1())
     .children(buttons);
@@ -43,7 +43,7 @@ export function iconButton(t, id, glyph, label, action, busy = false) {
 /** A section heading: dim, medium, with an optional aside and right-side controls. */
 export function section(t, title, aside, extra) {
   return h_flex().h(24).flex_none().items_center().gap(6)
-    .child(div().text_size(size.head).font_medium().text_color(t.dim).child(title))
+    .child(div().flex_1().min_w(0).truncate().text_size(size.head).font_medium().text_color(t.dim).tooltip(title).child(title))
     .when(Boolean(aside), (el) => el.child(div().flex_none().text_size(size.meta).text_color(t.dim).child(aside)))
     .child(div().flex_1())
     .when(Boolean(extra), (el) => el.child(extra));
@@ -98,7 +98,7 @@ export function loading(t, text) {
   return v_flex().flex_1().items_center().justify_center().gap(10).pt(20)
     .child(h_flex().gap(8).items_center()
       .child(svg("mods/workspace-chrome/spinner.svg").size(14).text_color(t.accent).spin(900))
-      .child(div().text_size(12).text_color(t.muted).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child(text))
+      .child(div().text_size(size.second).text_color(t.muted).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child(text))
       .child(div().text_size(12).text_color(t.dim).frames([".", "..", "...", "...."], 320)))
     .child(div().w(120).h(2).rounded(1).bg(t.border).overflow_hidden()
       .child(div().h_full().w(8).rounded(1).bg(t.accent).loop("width", { from: 8, to: 120, period: 1300 })));

@@ -6,6 +6,11 @@
   in the palette): every Herdr command with its arguments, bound keys
   and description in one searchable screen; Enter copies the
   `herdr-app do …` invocation.
+- Polish pass on the mods that were off-system: GitHub's type sizes now
+  follow the shared scale (headers, blankslate, buttons, reading view),
+  the Git graph's ref pills are soft tints instead of bordered chips,
+  panel titles truncate with tooltips in the shared header, and the
+  palette rows sit on the same type scale.
 
 ## v0.4.0
 

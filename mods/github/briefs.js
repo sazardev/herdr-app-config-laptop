@@ -72,10 +72,10 @@ export class BriefEditor {
     const t = theme(), p = primer(t), n = this.name, edited = this.saved[n] !== undefined;
     const vars = VARS[n], unknown = unknownVars(this.text(), vars.map(([k]) => k)), { text, source } = this.preview();
     const bar = () => h_flex().h(44).flex_none().px(16).gap(10).items_center().border_b(1).border_color(t.border);
-    return v_flex().id("briefs").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
+    return v_flex().id("briefs").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(12.5)
       .child(h_flex().h(52).flex_none().px(20).gap(10).items_center().border_b(1).border_color(t.border)
-        .child(glyph("brief", 16, t.foreground)).child(div().text_size(16).font_semibold().child("Brief templates"))
-        .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child("What Copy brief and the agents receive. Saved as you type."))
+        .child(glyph("brief", 16, t.foreground)).child(div().text_size(13).font_semibold().child("Brief templates"))
+        .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.muted).child("What Copy brief and the agents receive. Saved as you type."))
         .child(button("close", "", t, () => closeOverlay(this.overlay), { icon: "close", invisible: true, tooltip: "Close (Esc)" })))
       .child(h_flex().flex_1().min_h(0).items_start()
         .child(v_flex().w(220).h_full().flex_none().p(8).gap(2).border_r(1).border_color(t.border)
@@ -94,7 +94,7 @@ export class BriefEditor {
             .child(button("reset", "Reset to default", t, (_e, cx) => this.reset(cx), { icon: "refresh", small: true, enabled: edited, tooltip: edited ? "Drop your changes to this template" : "This is the default" })))
           .child(div().id("tpl-editor").flex_1().min_h(0).child(Editor.new(this.editor).size_full()))
           .child(v_flex().id("tpl-vars").flex_none().max_h(170).overflow_y_scrollbar().px(16).py(10).gap(8).border_t(1).border_color(t.border)
-            .when(unknown.length > 0, (e) => e.child(div().text_size(12).text_color(p.closed).child(`Unknown: ${unknown.map((k) => `{{${k}}}`).join(", ")}. Left as written in the brief.`)))
+            .when(unknown.length > 0, (e) => e.child(div().text_size(11.5).text_color(p.closed).child(`Unknown: ${unknown.map((k) => `{{${k}}}`).join(", ")}. Left as written in the brief.`)))
             .child(div().text_size(11).font_semibold().text_color(t.dim).child("Variables · click to copy"))
             .child(h_flex().flex_wrap().gap(6).children(vars.map(([k, about]) => div().id(`var-${k}`).h(22).px(7).flex().items_center().rounded(4)
               .bg(t.raised).border_1().border_color(t.border).font_family("JetBrains Mono").text_size(11.5).cursor_pointer().hover((s) => s.bg(t.hover))
@@ -102,8 +102,8 @@ export class BriefEditor {
               .child(`{{${k}}}`))))
             .child(div().text_size(11.5).text_color(t.muted).child("A line holding only an empty variable disappears. GitHub text stays inside its tags; it is never read as a variable."))))
         .child(v_flex().flex_1().min_w(0).h_full()
-          .child(bar().child(div().font_semibold().child("Preview")).child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(source))
+          .child(bar().child(div().font_semibold().child("Preview")).child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.muted).child(source))
             .child(button("copy-preview", "", t, (_e, cx) => { cx.write_to_clipboard(text); notify({ title: "Preview copied", body: source, level: "success", timeout: 2000 }); }, { icon: "copy", invisible: true, small: true, tooltip: "Copy this brief" })))
-          .child(div().id("tpl-preview").flex_1().min_h(0).overflow_y_scrollbar().p(16).font_family("JetBrains Mono").text_size(12).text_color(t.foreground).child(text))));
+          .child(div().id("tpl-preview").flex_1().min_h(0).overflow_y_scrollbar().p(16).font_family("JetBrains Mono").text_size(11.5).text_color(t.foreground).child(text))));
   }
 }

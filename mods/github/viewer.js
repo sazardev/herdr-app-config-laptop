@@ -167,7 +167,7 @@ export class Viewer {
     if (!got?.path) {
       const lost = got === "missing";
       return h_flex().id(key).h(lost ? 36 : 120).w_full().flex_none().px(12).gap(8).items_center().justify_center().rounded(6).border_1().border_color(t.border).bg(t.raised)
-        .text_size(12).text_color(t.muted).cursor_pointer().on_click(() => openUrl(part.image))
+        .text_size(11.5).text_color(t.muted).cursor_pointer().on_click(() => openUrl(part.image))
         .child(lost ? glyph("image", 14, t.muted) : spinner(14, t.muted))
         .child(div().min_w(0).truncate().child(lost ? `Couldn't show this image${part.alt ? ` (${part.alt})` : ""} · open it` : "Loading image…"));
     }
@@ -178,7 +178,7 @@ export class Viewer {
   // A comment or review: avatar, who, when, roles, the text, its reactions.
   card(key, c, t, cx) {
     const p = primer(t), verdict = c.review ? VERDICT[c.review] : null, author = loginOf(this.item.author);
-    const head = h_flex().h(38).px(12).gap(8).items_center().bg(t.raised).border_b(1).border_color(t.border).text_size(13)
+    const head = h_flex().h(38).px(12).gap(8).items_center().bg(t.raised).border_b(1).border_color(t.border).text_size(12.5)
       .child(this.face(c.who, c.avatar, 20, t, cx))
       .child(div().font_semibold().child(display(c.who)))
       .when(isBot(c.who), (e) => e.child(badge("bot", t)))
@@ -190,10 +190,10 @@ export class Viewer {
     const text = c.body?.trim();
     return v_flex().flex_none().rounded(6).overflow_hidden().bg(t.background).border_1().border_color(c.review === "CHANGES_REQUESTED" ? `${p.closed}88` : t.border)
       .child(head)
-      .when(Boolean(text) || c.opening, (e) => e.child(div().px(16).py(14).text_size(14)
+      .when(Boolean(text) || c.opening, (e) => e.child(div().px(16).py(14).text_size(12.5)
         .child(text ? this.prose(key, text, t, cx) : div().italic().text_color(t.muted).child("No description provided."))))
       .when(c.reactions?.length > 0, (e) => e.child(h_flex().px(16).pb(12).gap(6).flex_wrap()
-        .children(c.reactions.map((r) => div().h(24).px(8).flex().items_center().rounded(12).border_1().border_color(t.border).text_size(12).text_color(t.muted).child(r)))));
+        .children(c.reactions.map((r) => div().h(24).px(8).flex().items_center().rounded(12).border_1().border_color(t.border).text_size(11.5).text_color(t.muted).child(r)))));
   }
 
   // An event as an icon and a line of words; words are text, { b } bold, { label }, { code } or { struck }.
@@ -220,13 +220,13 @@ export class Viewer {
   event(key, e, t, cx) {
     const p = primer(t), [icon, fill, words] = this.line(e, t);
     const word = (w) => typeof w === "string" ? div().child(w) : w.b !== undefined ? div().font_semibold().text_color(t.foreground).child(w.b)
-      : w.label ? labelChip(w.label, t, true) : w.code ? div().font_family(MONO).text_size(12).child(w.code) : div().line_through().child(w.struck ?? "");
+      : w.label ? labelChip(w.label, t, true) : w.code ? div().font_family(MONO).text_size(11.5).child(w.code) : div().line_through().child(w.struck ?? "");
     const target = e.mention ?? (e.commit?.url ? e.commit : null);
     const badgeIcon = h_flex().size(28).flex_none().justify_center().items_center().rounded(14).border_1()
       .bg(fill ?? t.raised).border_color(fill ?? t.border).child(glyph(icon, 14, fill ? "#ffffff" : t.muted));
     return v_flex().flex_none().gap(6)
       .child(h_flex().pl(6).gap(10).items_center().child(badgeIcon)
-        .child(h_flex().flex_1().min_w(0).gap(5).flex_wrap().items_center().text_size(13).text_color(t.muted)
+        .child(h_flex().flex_1().min_w(0).gap(5).flex_wrap().items_center().text_size(12.5).text_color(t.muted)
           .when(!e.commit, (x) => x.child(this.face(e.who, e.avatar, 16, t, cx)))
           .child(div().font_semibold().text_color(t.foreground).child(display(e.who)))
           .children(words.map(word))
@@ -254,7 +254,7 @@ export class Viewer {
     const p = primer(t), c = i.checks ?? checksOf(i);
     const row = (icon, color, title, note) => h_flex().px(16).py(12).gap(12).items_start().border_b(1).border_color(t.border)
       .child(div().pt(1).child(glyphOf(icon, 18, color, t)))
-      .child(v_flex().gap(2).child(div().text_size(14).font_semibold().child(title)).when(Boolean(note), (e) => e.child(div().text_size(12).text_color(t.muted).child(note))));
+      .child(v_flex().gap(2).child(div().text_size(12.5).font_semibold().child(title)).when(Boolean(note), (e) => e.child(div().text_size(11.5).text_color(t.muted).child(note))));
     const review = { APPROVED: ["check-circle", p.open, "Changes approved"], CHANGES_REQUESTED: ["x-circle", p.closed, "Changes requested"], REVIEW_REQUIRED: ["dot", p.attention, "Review required"] }[i.reviewDecision];
     const checks = { failure: ["x-circle", p.closed, "Some checks were not successful"], pending: ["spin", p.attention, "Some checks haven't completed yet"], success: ["check-circle", p.open, "All checks have passed"] }[c.state];
     const conflict = i.mergeable === "CONFLICTING";
@@ -269,8 +269,8 @@ export class Viewer {
   composer(i, t, cx) {
     const p = primer(t), busy = Boolean(this.busy), pr = this.pr(), open = this.open(), noun = pr ? "pull request" : "issue";
     const body = this.mode === "write"
-      ? div().id("box").px(12).py(10).cursor_text().child(Textarea.new(this.box).w_full().text_size(14).text_color(t.foreground))
-      : div().px(16).py(14).min_h(110).text_size(14).child(this.typed
+      ? div().id("box").px(12).py(10).cursor_text().child(Textarea.new(this.box).w_full().text_size(12.5).text_color(t.foreground))
+      : div().px(16).py(14).min_h(110).text_size(12.5).child(this.typed
         ? TextView.markdown("preview", linkRefs(this.box.value(), this.repo)).on_link_click((url, cx) => this.follow(url, cx))
         : div().text_color(t.muted).child("Nothing to preview"));
     const actions = upper(i.state) === "MERGED" ? [] : open
@@ -278,12 +278,12 @@ export class Viewer {
         ...(pr ? [] : [button("not-planned", "", t, (_e, cx) => this.close("not planned", cx), { enabled: !busy, icon: "issue-skip", tint: p.neutral, tooltip: "Close as not planned" })])]
       : [button("reopen", this.typed ? "Reopen with comment" : `Reopen ${noun}`, t, (_e, cx) => this.reopen(cx), { enabled: !busy, icon: pr ? "pr-open" : "issue-open", tint: p.open })];
     return v_flex().flex_none().gap(10)
-      .child(h_flex().items_center().child(div().flex_1().text_size(16).font_semibold().child("Add a comment"))
+      .child(h_flex().items_center().child(div().flex_1().text_size(13).font_semibold().child("Add a comment"))
         .child(segmented("mode", [["write", "Write"], ["preview", "Preview"]], this.mode, t, (mode, cx) => { this.mode = mode; cx.notify(); })))
       .child(v_flex().rounded(6).border_1().border_color(t.border).overflow_hidden().bg(t.background)
         .child(body)
         .child(h_flex().px(12).py(10).gap(8).items_center().border_t(1).border_color(t.border)
-          .child(div().flex_1().text_size(12).text_color(t.muted).child("Ctrl+Enter to comment"))
+          .child(div().flex_1().text_size(11.5).text_color(t.muted).child("Ctrl+Enter to comment"))
           .children(actions)
           .child(button("comment", "Comment", t, (_e, cx) => this.comment(cx), { primary: true, enabled: this.typed && !busy }))));
   }
@@ -291,12 +291,12 @@ export class Viewer {
   // The right column: who, what, where.
   aside(i, t, cx) {
     const p = primer(t), pr = this.pr(), me = this.me, local = this.local(), ls = this.localState;
-    const quiet = (text) => div().text_size(12).text_color(t.muted).child(text);
-    const link = (id, label, onClick) => div().id(id).text_size(12).text_color(p.link).cursor_pointer().hover((s) => s.underline()).on_click(onClick).child(label);
+    const quiet = (text) => div().text_size(11.5).text_color(t.muted).child(text);
+    const link = (id, label, onClick) => div().id(id).text_size(11.5).text_color(p.link).cursor_pointer().hover((s) => s.underline()).on_click(onClick).child(label);
     const part = (title, body, extra = null) => v_flex().flex_none().gap(8).py(14).border_b(1).border_color(t.border)
-      .child(h_flex().items_center().text_size(12).font_semibold().text_color(t.muted).child(div().flex_1().child(title)).when(Boolean(extra), (e) => e.child(extra)))
+      .child(h_flex().items_center().text_size(11.5).font_semibold().text_color(t.muted).child(div().flex_1().child(title)).when(Boolean(extra), (e) => e.child(extra)))
       .child(body);
-    const person = (login) => h_flex().gap(8).items_center().text_size(13).child(this.face(login, null, 20, t, cx)).child(div().flex_1().min_w(0).truncate().font_semibold().child(display(login)));
+    const person = (login) => h_flex().gap(8).items_center().text_size(12.5).child(this.face(login, null, 20, t, cx)).child(div().flex_1().min_w(0).truncate().font_semibold().child(display(login)));
 
     const reviewers = new Map((i.reviews ?? []).map((r) => [loginOf(r.author), r.state]));
     for (const r of i.reviewRequests ?? []) if (r.login && !reviewers.has(r.login)) reviewers.set(r.login, "PENDING");
@@ -312,9 +312,9 @@ export class Viewer {
     const changes = changesOf(mark, s), cleanup = cleanupOf(mark, s, agents);
     const status = v_flex().gap(8)
       .child(segmented("stage", STAGES.filter(([k]) => k !== "done"), mark?.by === "hand" ? mark.stage : null, t, (k, _cx) => setWork(this.key(), k)))
-      .child(div().text_size(12).text_color(t.muted).child(`${STAGES.find(([k]) => k === s.stage)[1]}${s.why ? ` · ${s.why}` : ""}`))
+      .child(div().text_size(11.5).text_color(t.muted).child(`${STAGES.find(([k]) => k === s.stage)[1]}${s.why ? ` · ${s.why}` : ""}`))
       // Its own line: beside the status, three or four links cut the status short.
-      .when(Boolean(s.agent || changes || cleanup || mark), (e) => e.child(h_flex().gap(10).flex_wrap().items_center().text_size(12)
+      .when(Boolean(s.agent || changes || cleanup || mark), (e) => e.child(h_flex().gap(10).flex_wrap().items_center().text_size(11.5)
         .when(Boolean(s.agent), (e) => e.child(link("stage-join", "Join", () => joinAgent(s.agent))))
         .when(Boolean(changes), (e) => e.child(link("stage-changes", "Changes", () => showChanges(changes))))
         .when(cleanup, (e) => e.child(link("stage-cleanup", "Clean up", () => cleanUp(this.key(), mark))))
@@ -324,7 +324,7 @@ export class Viewer {
       .when(pr, (e) => e.child(part("Reviewers", reviewers.size ? v_flex().gap(8).children([...reviewers].map(([login, state]) => person(login).child(verdictIcon(state)))) : quiet("No reviews"))))
       .when(pr && (i.checks?.runs.length ?? 0) > 0, (e) => e.child(part("Checks", v_flex().gap(4).children(i.checks.runs.slice(0, 14).map((c, n) => {
         const [icon, color] = runState(c, p);
-        return h_flex().id(`check-${n}`).gap(8).items_center().text_size(12).cursor_pointer().hover((s) => s.text_color(p.link)).on_click(() => c.url && openUrl(c.url))
+        return h_flex().id(`check-${n}`).gap(8).items_center().text_size(11.5).cursor_pointer().hover((s) => s.text_color(p.link)).on_click(() => c.url && openUrl(c.url))
           .child(glyphOf(icon, 14, color, t)).child(div().flex_1().min_w(0).truncate().child(`${c.workflow ? `${c.workflow} / ` : ""}${c.name}`));
       })))))
       .child(part("Assignees",
@@ -340,14 +340,14 @@ export class Viewer {
         })))
           : i.labels.length ? h_flex().gap(4).flex_wrap().children(i.labels.map((l) => labelChip(l, t))) : quiet("No labels"),
         link("labels", this.picking ? "Done" : "Edit", (_e, cx) => this.pickLabels(cx))))
-      .child(part("Milestone", i.milestone?.title ? h_flex().gap(6).items_center().text_size(13).font_semibold().child(glyph("milestone", 14, t.muted)).child(i.milestone.title) : quiet("No milestone")))
-      .child(part("Development", linked.length ? v_flex().gap(8).children(linked.map((x) => h_flex().id(`dev-${x.number}`).gap(8).items_start().cursor_pointer().text_size(13)
+      .child(part("Milestone", i.milestone?.title ? h_flex().gap(6).items_center().text_size(12.5).font_semibold().child(glyph("milestone", 14, t.muted)).child(i.milestone.title) : quiet("No milestone")))
+      .child(part("Development", linked.length ? v_flex().gap(8).children(linked.map((x) => h_flex().id(`dev-${x.number}`).gap(8).items_start().cursor_pointer().text_size(12.5)
         .on_click((_e, cx) => this.follow(x.url, cx))
         .child(div().pt(1).child(glyph(pr ? "issue-open" : "pr-merged", 14, pr ? p.open : p.done)))
         .child(v_flex().child(div().font_semibold().hover((s) => s.text_color(p.link)).child(`#${x.number}`))
-          .child(div().text_size(12).text_color(t.muted).child(`${x.repository?.owner?.login ?? ""}/${x.repository?.name ?? ""}`)))))
+          .child(div().text_size(11.5).text_color(t.muted).child(`${x.repository?.owner?.login ?? ""}/${x.repository?.name ?? ""}`)))))
         : quiet(pr ? "No linked issues" : "No branches or pull requests")))
-      .child(part("This machine", local ? v_flex().gap(4).text_size(12)
+      .child(part("This machine", local ? v_flex().gap(4).text_size(11.5)
         .child(h_flex().gap(6).items_center().child(glyph("folder", 12, t.muted)).child(div().truncate().child(local.folder)))
         .when(Boolean(ls), (e) => e.child(h_flex().gap(6).items_center().text_color(t.muted).child(glyph("branch", 12, t.muted))
           .child(div().truncate().child([ls.branch, ls.changed && `${ls.changed} changed`, ls.ahead && `↑${ls.ahead}`, ls.behind && `↓${ls.behind}`].filter(Boolean).join(" · ")))))
@@ -359,9 +359,9 @@ export class Viewer {
     const p = primer(t), pr = this.pr();
     return h_flex().h(32).gap(8).items_center()
       .when(this.trail.length > 0, (e) => e.child(button("back", "Back", t, (_e, cx) => this.goBack(cx), { icon: "back" })))
-      .child(glyph("repo", 14, t.muted)).child(div().text_size(13).text_color(t.muted).child(`${this.repo} #${this.number}`))
-      .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(p.closed).child(i && this.error ? this.error : ""))
-      .when(this.loading || Boolean(this.busy), (e) => e.child(h_flex().gap(6).items_center().text_size(12).text_color(t.muted).child(spinner(12, t.working)).child(this.busy ?? "Refreshing")))
+      .child(glyph("repo", 14, t.muted)).child(div().text_size(12.5).text_color(t.muted).child(`${this.repo} #${this.number}`))
+      .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(p.closed).child(i && this.error ? this.error : ""))
+      .when(this.loading || Boolean(this.busy), (e) => e.child(h_flex().gap(6).items_center().text_size(11.5).text_color(t.muted).child(spinner(12, t.working)).child(this.busy ?? "Refreshing")))
       .when(Boolean(i) && !this.loading && !this.busy, (e) => e.child(button("refresh", "", t, (_e, cx) => { this.load(cx); cx.notify(); }, { icon: "refresh", tooltip: "Refresh" })))
       .when(Boolean(i), (e) => e
         .child(button("copy", "", t, () => copyMenu([["Copy link", i.url], ["Copy reference", `${this.repo}#${i.number}`], ["Copy number and title", `#${i.number} ${i.title}`]]), { icon: "copy", tooltip: "Copy link or reference" }))
@@ -378,8 +378,8 @@ export class Viewer {
   // Under the title: the state pill, then who opened it, or what a pull request merges where.
   byline(i, t) {
     const p = primer(t), pr = this.pr(), [icon, color, state] = pr ? prState(i, p) : issueState(i, p);
-    const ref = (name) => div().px(6).py(1).rounded(6).bg(`${p.link}22`).text_color(p.link).font_family(MONO).text_size(12).child(name);
-    return h_flex().gap(8).items_center().flex_wrap().text_size(14).text_color(t.muted)
+    const ref = (name) => div().px(6).py(1).rounded(6).bg(`${p.link}22`).text_color(p.link).font_family(MONO).text_size(11.5).child(name);
+    return h_flex().gap(8).items_center().flex_wrap().text_size(12.5).text_color(t.muted)
       .child(h_flex().h(32).px(12).gap(6).items_center().rounded(16).bg(color).text_color("#ffffff").font_semibold().child(glyph(icon, 16, "#ffffff")).child(state))
       .when(pr, (e) => e.child(div().font_semibold().text_color(t.foreground).child(loginOf(i.author)))
         .child(div().child(upper(i.state) === "MERGED" ? "merged into" : "wants to merge into")).child(ref(i.baseRefName)).child(div().child("from")).child(ref(i.headRefName))
@@ -389,13 +389,13 @@ export class Viewer {
 
   render(cx) {
     const t = theme(), i = this.item, p = primer(t);
-    const frame = v_flex().id("viewer").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(14);
+    const frame = v_flex().id("viewer").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(12.5);
     if (!i) return frame.px(32).pt(14).gap(20).child(this.toolbar(null, t))
       .child(this.loading ? div().text_color(t.muted).child(`Loading #${this.number}…`) : div().text_color(p.closed).child(this.error ?? ""));
     return frame
       .child(v_flex().flex_none().gap(14).px(32).pt(14).pb(18).border_b(1).border_color(t.border)
         .child(this.toolbar(i, t))
-        .child(div().text_size(28).child(i.title))
+        .child(div().text_size(20).child(i.title))
         .child(this.byline(i, t)))
       .child(h_flex().flex_1().min_h(0).items_start()
         .child(v_flex().id(`thread-${this.key()}`).flex_1().min_w(0).h_full().overflow_y_scrollbar().pl(32).pr(24).py(20)

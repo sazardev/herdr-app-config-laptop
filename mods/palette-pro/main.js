@@ -445,7 +445,7 @@ export default class Palette extends View {
           .items_center()
           .rounded(7)
           .cursor_pointer()
-          .text_size(12.8)
+          .text_size(12.5)
           .when(on, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .on_hover((h, cx) => { if (h && this.at !== i) { this.at = i; cx.notify(); } })
@@ -490,7 +490,7 @@ export default class Palette extends View {
           .border_color(t.accent)
           .bg(t.background)
           .child(svg(win()?.platform === "macos" ? "mods/palette-pro/command.svg" : "mods/workspace-chrome/search.svg").size(16).text_color(t.dim))
-          .child(Input.new(this.input).flex_1().h_full().text_size(12.8).text_color(t.foreground))
+          .child(Input.new(this.input).flex_1().h_full().text_size(12.5).text_color(t.foreground))
           .child(div().text_size(11).text_color(t.dim).child("Esc")),
       )
       .child(

@@ -395,7 +395,7 @@ export default class Git extends View {
     const refPill = (r) => {
       const head = r.startsWith("HEAD -> "), name = head ? r.slice(8) : r, tag = name.startsWith("tag: "), remote = name.includes("/") && !tag;
       const c = head ? t.accent : tag ? t.ansi3 : remote ? t.ansi5 : t.ansi2;
-      return div().flex_none().px(5).rounded(4).border_1().border_color(c).text_color(c).text_size(10).max_w(150).truncate().child(tag ? name.slice(5) : name);
+      return div().flex_none().px(5).rounded(4).bg(`${c}22`).text_color(c).text_size(10).max_w(150).truncate().tooltip(tag ? name.slice(5) : name).child(tag ? name.slice(5) : name);
     };
     return v_flex().py(4).children(this.graph.map((row) => {
       if (!row.hash) return h_flex().h(18).px(8).child(lanes(row.lanes));
@@ -405,7 +405,7 @@ export default class Git extends View {
           .on_click((_e, cx) => this.toggleCommit(row.hash, cx))
           .child(lanes(row.lanes))
           .children(refs.slice(0, 3).map(refPill))
-          .child(div().flex_1().min_w(0).truncate().text_size(12).child(row.subject))
+          .child(div().flex_1().min_w(0).truncate().text_size(11.5).child(row.subject))
           .child(div().flex_none().text_size(10).text_color(t.dim).child(row.when.replace(/ ago$/, ""))))
         .when(open, (e) => e.child(v_flex().mx(8).my(4).p(8).rounded(6).bg(t.raised).font_family(mono).text_size(11)
           .child(h_flex().gap(8).pb(4).child(div().text_color(t.accent).child(row.hash)).child(div().text_color(t.dim).truncate().child(row.author)))

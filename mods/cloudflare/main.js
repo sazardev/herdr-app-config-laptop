@@ -445,7 +445,7 @@ export default class Cloudflare extends View {
         .child(step(3, "It stays on this machine", "Saved in ~/.config/herdr-app/cloudflare.json, never shown again."))
         .child(h_flex().gap(6).items_center().pl(22)
           .child(this.flatButton(t, "cf-open-tokens", "Open API tokens", () => openUrl(TOKEN_URL)))
-          .child(div().min_w(0).truncate().text_size(10.5).text_color(t.dim).child(TOKEN_URL))))
+          .child(div().min_w(0).truncate().text_size(10.5).text_color(t.dim).tooltip(TOKEN_URL).child(TOKEN_URL))))
       .child(v_flex().gap(8)
         .child(field("API TOKEN", this.token, "token"))
         .child(field("ACCOUNT ID (OPTIONAL)", this.account, "account"))

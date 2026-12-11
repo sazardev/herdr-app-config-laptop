@@ -97,15 +97,15 @@ export function under(width, gap = 4) {
 
 // Primer buttons: default (bordered), primary (solid palette button), invisible (no border).
 export function button(id, label, t, onClick, { primary = false, invisible = false, enabled = true, icon: name = null, tint = null, small = false, tooltip = null } = {}) {
-  const p = primer(t), solid = primary && enabled, h = small ? 26 : 30;
-  return h_flex().id(id).h(h).px(label === "" ? (small ? 6 : 8) : (small ? 8 : 12)).gap(6).flex_none().items_center().justify_center().rounded(6)
-    .text_size(small ? 12 : 13).font_medium()
+  const p = primer(t), solid = primary && enabled, h = small ? 24 : 28;
+  return h_flex().id(id).h(h).px(label === "" ? (small ? 5 : 7) : (small ? 7 : 10)).gap(6).flex_none().items_center().justify_center().rounded(6)
+    .text_size(small ? 11.5 : 12.5).font_medium()
     .bg(solid ? p.button : invisible ? "#00000000" : t.raised).border_1().border_color(solid ? p.button : invisible ? "#00000000" : t.border)
     .text_color(solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim)
     .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.bounds) pressed = e.bounds; })
     .when(enabled, (e) => e.cursor_pointer().hover((s) => s.bg(solid ? p.buttonHover : t.hover).text_color(solid ? p.buttonText : t.foreground)).on_click(onClick))
     .when(Boolean(tooltip), (e) => e.tooltip(tooltip))
-    .when(Boolean(name), (e) => e.child(name === "spin" ? spinner(14, t.muted) : glyph(name, 14, tint ?? (solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim))))
+    .when(Boolean(name), (e) => e.child(name === "spin" ? spinner(13, t.muted) : glyph(name, 13, tint ?? (solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim))))
     .when(label !== "", (e) => e.child(label));
 }
 
@@ -118,7 +118,7 @@ export function segmented(id, items, value, t, onPick) {
   return h_flex().id(id).flex_none().h(28).p(2).gap(2).rounded(7).bg(t.raised).border_1().border_color(t.border)
     .children(items.map(([key, label]) => {
       const on = key === value;
-      return h_flex().id(`${id}-${key}`).h_full().px(9).gap(5).items_center().rounded(5).text_size(12).cursor_pointer()
+      return h_flex().id(`${id}-${key}`).h_full().px(9).gap(5).items_center().rounded(5).text_size(11.5).cursor_pointer()
         .bg(on ? t.background : "#00000000").when(on, (e) => e.border_1().border_color(t.border).font_semibold())
         .text_color(on ? t.foreground : t.muted).hover((s) => s.text_color(t.foreground))
         .on_click((_e, cx) => onPick(key, cx)).child(label);
@@ -127,11 +127,11 @@ export function segmented(id, items, value, t, onPick) {
 
 // GitHub's Blankslate: an icon, a heading, a line, and what to do next.
 export function blankslate(t, { icon: name, title, body, actions = [], code = null, tone = null }) {
-  return v_flex().flex_none().w_full().items_center().px(28).py(36).gap(8)
-    .child(div().size(40).mb(4).rounded(20).flex().items_center().justify_center().bg(t.raised).border_1().border_color(t.border)
-      .child(name === "spin" ? spinner(18, t.muted) : glyph(name, 18, tone ?? t.muted)))
-    .child(div().text_size(14).font_semibold().text_color(t.foreground).text_center().child(title))
-    .when(Boolean(body), (e) => e.child(div().max_w(300).text_size(12).text_color(t.muted).text_center().child(body)))
+  return v_flex().flex_none().w_full().items_center().px(16).py(24).gap(6)
+    .child(div().size(32).mb(2).rounded(16).flex().items_center().justify_center().bg(t.raised).border_1().border_color(t.border)
+      .child(name === "spin" ? spinner(15, t.muted) : glyph(name, 15, tone ?? t.muted)))
+    .child(div().text_size(12.5).font_semibold().text_color(t.foreground).text_center().child(title))
+    .when(Boolean(body), (e) => e.child(div().max_w(300).text_size(11.5).text_color(t.muted).text_center().child(body)))
     .when(Boolean(code), (e) => e.child(div().mt(4).px(10).py(6).rounded(6).bg(t.raised).border_1().border_color(t.border)
       .font_family("JetBrains Mono").text_size(11.5).text_color(t.foreground).child(code)))
     .when(actions.length > 0, (e) => e.child(h_flex().mt(8).gap(8).flex_wrap().justify_center().children(actions)));

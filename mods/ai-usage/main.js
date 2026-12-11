@@ -22,7 +22,7 @@ function span(sec) {
   if (h) return `${h}h ${m % 60}m`;
   return `${m}m`;
 }
-const relTime = (epochSec) => epochSec - Date.now() / 1000 <= 0 ? "due" : span(epochSec - Date.now() / 1000); // until reset
+const relTime = (epochSec) => epochSec - Date.now() / 1000 <= 0 ? "due" : `in ${span(epochSec - Date.now() / 1000)}`; // until reset
 const ago = (epochSec) => span(Date.now() / 1000 - epochSec); // since update
 
 function windowRow(t, title, w) {
@@ -30,7 +30,7 @@ function windowRow(t, title, w) {
   const pct = Number(w.used_percentage) || 0;
   return v_flex().flex_none().gap(2)
     .child(h_flex().h(16).items_center().child(bar(t, pct, tone(t, pct))))
-    .child(metric(t, title, w.resets_at ? `${Math.round(pct)}% · resets in ${relTime(w.resets_at)}` : `${Math.round(pct)}%`));
+    .child(metric(t, title, w.resets_at ? `${Math.round(pct)}% · resets ${relTime(w.resets_at)}` : `${Math.round(pct)}%`));
 }
 
 export default class AiUsage extends View {

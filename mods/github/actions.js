@@ -130,10 +130,10 @@ export class AgentMenu {
   }
   render(cx, t) {
     const list = this.agents;
-    return v_flex().id("agent-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(13)
+    return v_flex().id("agent-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(12.5)
       .child(div().px(8).pt(4).pb(6).text_size(11).font_semibold().text_color(t.dim).child(`Start an agent on ${this.task.name}`))
       .when(!list, (e) => e.child(div().px(8).py(6).text_color(t.muted).child("Looking for agents…")))
-      .when(list?.length === 0, (e) => e.child(div().px(8).py(6).text_size(12).text_color(t.muted).child("No agent installed. Add one in programs.json.")))
+      .when(list?.length === 0, (e) => e.child(div().px(8).py(6).text_size(11.5).text_color(t.muted).child("No agent installed. Add one in programs.json.")))
       .children((list ?? []).map((a, n) => h_flex().id(`agent-${n}`).h(32).flex_none().px(8).gap(8).items_center().rounded(6).cursor_pointer()
         .hover((s) => s.bg(t.hover))
         .on_click((_e, cx) => this.start(a, cx))
@@ -141,7 +141,7 @@ export class AgentMenu {
         .child(div().flex_1().truncate().child(a.name))))
       .child(div().flex_1())
       .when(Boolean(this.error), (e) => e.child(div().px(8).py(4).text_size(11.5).text_color("#f85149").child(this.error)))
-      .when(Boolean(this.branch), (e) => e.child(h_flex().id("isolate").px(8).py(6).gap(8).items_center().border_t(1).border_color(t.border).cursor_pointer().text_size(12)
+      .when(Boolean(this.branch), (e) => e.child(h_flex().id("isolate").px(8).py(6).gap(8).items_center().border_t(1).border_color(t.border).cursor_pointer().text_size(11.5)
         .on_click((_e, cx) => { this.isolate = !this.isolate; cx.notify(); })
         .child(div().size(14).flex_none().flex().items_center().justify_center().rounded(3).border_1().border_color(this.isolate ? t.accent : t.border).bg(this.isolate ? t.accent : "#00000000")
           .when(this.isolate, (x) => x.child(glyph("check", 11, t.accent_foreground ?? t.background))))
@@ -170,7 +170,7 @@ export function copyMenu(items, at = under(300)) {
   openOverlay({ mod: "github", kind: "popup", width: 300, height: 14 + items.length * 48, at, props: { copyMenu: items } });
 }
 export function renderCopyMenu(items, overlay, t) {
-  return v_flex().id("copy-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(12)
+  return v_flex().id("copy-menu").size_full().p(6).gap(1).bg(t.popover).text_color(t.foreground).text_size(11.5)
     .children(items.map(([label, text, preview], n) => v_flex().id(`copy-${n}`).h(46).flex_none().justify_center().px(8).rounded(6).cursor_pointer()
       .hover((e) => e.bg(t.hover))
       .on_click((_e, cx) => { copied(cx, text, "Copied", preview ?? text); closeOverlay(overlay); })

@@ -265,7 +265,7 @@ export default class GitHub extends View {
       .on_mouse_down("right", () => this.copyItem(item))
       .child(div().pt(2).child(glyph(g, 16, color)))
       .child(v_flex().flex_1().min_w(0).gap(4)
-        .child(div().text_size(13).font_semibold().text_color(t.foreground).child(item.title))
+        .child(div().text_size(12.5).font_semibold().text_color(t.foreground).child(item.title))
         .child(div().text_size(11.5).text_color(t.muted).child(meta))
         // Labels on their own row: sharing the meta's row, the last one wrapped alone.
         .when(item.labels?.length > 0, (e) => e.child(h_flex().gap(4).flex_wrap().items_center().children(item.labels.slice(0, 4).map((l) => labelChip(l, t, true))))))
@@ -287,7 +287,7 @@ export default class GitHub extends View {
       .on_mouse_down("right", () => copyMenu([["Copy link", r.url], ["Copy rerun command", `gh run rerun ${r.databaseId} -R ${r.repo} --failed`]], "pointer"))
       .child(div().pt(2).child(glyphOf(g, 16, color, t)))
       .child(v_flex().flex_1().min_w(0).gap(4)
-        .child(div().text_size(13).font_semibold().child(r.displayTitle))
+        .child(div().text_size(12.5).font_semibold().child(r.displayTitle))
         .child(h_flex().gap(6).flex_wrap().items_center().text_size(11.5).text_color(t.muted)
           .child(div().font_semibold().child(r.workflowName))
           .child(div().child(`#${r.number}`))
@@ -306,7 +306,7 @@ export default class GitHub extends View {
       .on_mouse_down("right", () => openUrl(m.url))
       .child(div().pt(2).child(glyph("milestone", 16, m.state === "open" ? p.open : p.done)))
       .child(v_flex().flex_1().min_w(0).gap(6)
-        .child(div().text_size(13).font_semibold().child(m.title))
+        .child(div().text_size(12.5).font_semibold().child(m.title))
         .child(div().h(8).w_full().rounded(4).bg(t.raised).overflow_hidden().child(div().h_full().w(`${pct}%`).rounded(4).bg(p.open)))
         .child(h_flex().gap(10).flex_wrap().text_size(11.5).text_color(t.muted)
           .child(div().font_semibold().text_color(t.foreground).child(`${pct}%`)).child(div().child(`${m.open} open`)).child(div().child(`${m.closed} closed`))
@@ -319,7 +319,7 @@ export default class GitHub extends View {
       .on_click(() => openUrl(pj.url))
       .child(div().pt(2).child(glyph("project", 16, t.muted)))
       .child(v_flex().flex_1().min_w(0).gap(4)
-        .child(div().text_size(13).font_semibold().child(pj.title))
+        .child(div().text_size(12.5).font_semibold().child(pj.title))
         .child(h_flex().gap(8).text_size(11.5).text_color(t.muted).child(div().child(`${pj.owner} · #${pj.number}`)).child(div().child(`${pj.items} items`))
           .when(Boolean(pj.shortDescription), (e) => e.child(div().truncate().child(pj.shortDescription)))))
       .child(glyph("external", 13, t.dim));
@@ -333,9 +333,9 @@ export default class GitHub extends View {
       .on_mouse_down("right", () => openUrl(r.url))
       .child(div().pt(2).child(glyph(r.isPrivate ? "lock" : "repo", 16, t.muted)))
       .child(v_flex().flex_1().min_w(0).gap(4)
-        .child(h_flex().gap(2).text_size(13).child(div().text_color(t.muted).child(`${owner}/`)).child(div().font_semibold().text_color(p.link).child(name))
+        .child(h_flex().gap(2).text_size(12.5).child(div().text_color(t.muted).child(`${owner}/`)).child(div().font_semibold().text_color(p.link).child(name))
           .when(r.isFork, (e) => e.child(div().pl(6).child(badge("fork", t)))))
-        .when(Boolean(r.description), (e) => e.child(div().text_size(12).text_color(t.muted).child(r.description)))
+        .when(Boolean(r.description), (e) => e.child(div().text_size(11.5).text_color(t.muted).child(r.description)))
         .child(h_flex().gap(10).flex_wrap().items_center().text_size(11.5).text_color(t.muted)
           .when(Boolean(r.primaryLanguage?.name), (e) => e.child(div().child(r.primaryLanguage.name)))
           .when(r.stargazerCount > 0, (e) => e.child(h_flex().gap(3).items_center().child(glyph("star", 12, t.muted)).child(String(r.stargazerCount))))
@@ -442,19 +442,19 @@ export default class GitHub extends View {
     const repo = this.repo(), e = this.entry(), r = e.items, p = primer(t), local = this.locals[repo];
     if (!r) return e.error ? this.empty("repo", e, t, false) : skeleton(t, 4);
     const stat = (g, text) => h_flex().gap(5).items_center().child(glyph(g, 14, t.muted)).child(div().child(text));
-    const section = (title, body) => v_flex().flex_none().px(14).py(12).gap(8).child(div().text_size(12).font_semibold().text_color(t.muted).child(title)).child(body);
+    const section = (title, body) => v_flex().flex_none().px(14).py(12).gap(8).child(div().text_size(11.5).font_semibold().text_color(t.muted).child(title)).child(body);
     const ls = local?.branch ? local : null;
     if (local && !local.read) { local.read = true; cx.spawn(async (cx) => { await this.readLocal(repo); cx.notify(); }); }
     return v_flex().id("repo-body").flex_1().min_h(0).overflow_y_scrollbar()
       .child(v_flex().flex_none().px(14).py(14).gap(8)
         .child(h_flex().gap(8).items_center().child(glyph(r.visibility === "PRIVATE" ? "lock" : "repo", 16, t.muted))
-          .child(div().text_size(15).font_semibold().text_color(p.link).child(r.nameWithOwner.split("/")[1])).child(badge(r.visibility === "PRIVATE" ? "Private" : "Public", t))
+          .child(div().text_size(12.5).font_semibold().text_color(p.link).child(r.nameWithOwner.split("/")[1])).child(badge(r.visibility === "PRIVATE" ? "Private" : "Public", t))
           .when(r.isArchived, (x) => x.child(badge("Archived", t, p.attention))))
-        .when(Boolean(r.description), (x) => x.child(div().text_size(13).text_color(t.foreground).child(r.description)))
-        .when(Boolean(r.homepageUrl), (x) => x.child(h_flex().id("homepage").gap(5).items_center().text_size(12).text_color(p.link).cursor_pointer().hover((s) => s.underline()).on_click(() => openUrl(r.homepageUrl))
+        .when(Boolean(r.description), (x) => x.child(div().text_size(12.5).text_color(t.foreground).child(r.description)))
+        .when(Boolean(r.homepageUrl), (x) => x.child(h_flex().id("homepage").gap(5).items_center().text_size(11.5).text_color(p.link).cursor_pointer().hover((s) => s.underline()).on_click(() => openUrl(r.homepageUrl))
           .child(glyph("link", 12, p.link)).child(div().truncate().child(r.homepageUrl.replace(/^https?:\/\//, "")))))
         .when(r.repositoryTopics?.length > 0, (x) => x.child(h_flex().gap(4).flex_wrap().children(r.repositoryTopics.slice(0, 10).map((tp) => div().h(20).px(8).flex().items_center().rounded(10).bg(`${p.link}1f`).text_size(11.5).font_medium().text_color(p.link).child(tp.name)))))
-        .child(h_flex().gap(14).flex_wrap().pt(4).text_size(12).text_color(t.muted)
+        .child(h_flex().gap(14).flex_wrap().pt(4).text_size(11.5).text_color(t.muted)
           .child(stat("star", `${r.stargazerCount}`)).child(stat("fork", `${r.forkCount}`)).child(stat("eye", `${r.watchers?.totalCount ?? 0}`))
           .when(Boolean(r.primaryLanguage?.name), (x) => x.child(div().child(r.primaryLanguage.name)))
           .when(Boolean(r.licenseInfo?.name), (x) => x.child(div().child(r.licenseInfo.name))))
@@ -465,11 +465,11 @@ export default class GitHub extends View {
         ? v_flex().gap(6).text_size(12.5)
           .child(h_flex().gap(6).items_center().child(glyph("folder", 13, t.muted)).child(div().flex_1().truncate().child(local.folder)))
           .when(Boolean(ls), (x) => x.child(h_flex().gap(6).items_center().child(glyph("branch", 13, t.muted))
-            .child(div().font_family("JetBrains Mono").text_size(12).child(ls.branch))
+            .child(div().font_family("JetBrains Mono").text_size(11.5).child(ls.branch))
             .child(div().text_color(ls.changed ? p.attention : t.muted).child(ls.changed ? `${ls.changed} uncommitted` : "clean"))
             .when(ls.ahead > 0, (y) => y.child(div().text_color(t.muted).child(`↑${ls.ahead}`))).when(ls.behind > 0, (y) => y.child(div().text_color(p.attention).child(`↓${ls.behind}`)))))
           .child(h_flex().gap(6).pt(2).child(button("repo-term", "Terminal here", t, () => run("terminal.open", { folder: local.folder, place: "tab" }), { icon: "terminal", small: true })))
-        : v_flex().gap(8).child(div().text_size(12).text_color(t.muted).child("Not cloned on this machine."))
+        : v_flex().gap(8).child(div().text_size(11.5).text_color(t.muted).child("Not cloned on this machine."))
           .child(h_flex().child(button("repo-clone", "Clone with gh", t, () => this.clone(repo), { icon: "terminal", small: true, tooltip: "gh repo clone, in your first project folder" })))))
       .child(section("At a glance", v_flex().gap(2).text_size(12.5)
         .child(this.glance("glance-issues", "issue-open", p.open, `${r.issues?.totalCount ?? 0} open issues`, (_e, cx) => this.setTab("issues", cx), t))
@@ -482,7 +482,7 @@ export default class GitHub extends View {
           .child(glyph("tag", 13, rel.isLatest ? p.open : t.muted)).child(div().flex_1().truncate().font_semibold().child(rel.name || rel.tagName))
           .when(rel.isLatest, (x) => x.child(badge("Latest", t, p.open))).when(rel.isPrerelease, (x) => x.child(badge("Pre-release", t, p.attention)))
           .child(div().text_size(11.5).text_color(t.muted).child(ago(rel.publishedAt)))))
-        : div().text_size(12).text_color(t.muted).child("No releases yet.")));
+        : div().text_size(11.5).text_color(t.muted).child("No releases yet.")));
   }
   glance(id, g, color, label, onClick, t) {
     return h_flex().id(id).h(28).px(6).gap(8).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover)).on_click(onClick)
@@ -493,11 +493,12 @@ export default class GitHub extends View {
   header(t) {
     const p = primer(t), repo = this.repo(), all = this.all(), pinned = Boolean(this.pin()), e = this.entry();
     const [owner, name] = all ? [null, "All repositories"] : repo ? repo.split("/") : [null, "No repository"];
-    return h_flex().flex_none().h(46).px(10).gap(6).items_center()
-      .child(h_flex().id("repo-switch").flex_1().min_w(0).h(30).px(8).gap(6).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover))
+    return h_flex().flex_none().h(36).px(8).gap(6).items_center()
+      .child(h_flex().id("repo-switch").flex_1().min_w(0).h(28).px(8).gap(6).items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover))
+        .tooltip(repo ?? name)
         .on_click(() => this.openPicker())
-        .child(glyph(all ? "repos" : "github", 16, t.foreground))
-        .child(h_flex().min_w(0).gap(0).text_size(13.5)
+        .child(glyph(all ? "repos" : "github", 14, t.foreground))
+        .child(h_flex().min_w(0).gap(0).text_size(12.5)
           .when(Boolean(owner), (x) => x.child(div().flex_none().text_color(t.muted).child(`${owner}/`)))
           .child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(name)))
         .child(glyph("chevron-down", 14, t.muted))
@@ -513,7 +514,7 @@ export default class GitHub extends View {
   nav(t) {
     const p = primer(t), tab = this.shownTab();
     const count = (k) => k === "issues" || k === "prs" ? this.count(k) : null;
-    return h_flex().id("nav").flex_none().h(40).px(6).gap(2).items_stretch()
+    return h_flex().id("nav").flex_none().h(36).px(6).gap(2).items_stretch()
       .children(this.tabs().map((k) => {
         const on = k === tab, n = count(k), meta = TABS[k];
         return v_flex().id(`nav-${k}`).flex_none().cursor_pointer().on_click((_e, cx) => this.setTab(k, cx)).tooltip(meta.label)
@@ -533,7 +534,7 @@ export default class GitHub extends View {
   }
 
   shell(t) {
-    return v_flex().id("github").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13);
+    return v_flex().id("github").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(12.5);
   }
 
   render(cx) {
@@ -599,19 +600,19 @@ export default class GitHub extends View {
     const row = (id, g, title, note, on, onClick) => h_flex().id(id).h(40).flex_none().px(10).gap(10).items_center().rounded(6).cursor_pointer().hover((x) => x.bg(t.hover)).on_click(onClick)
       .child(div().w(14).flex_none().child(on ? glyph("check", 14, p.link) : div()))
       .child(glyph(g, 15, t.muted))
-      .child(v_flex().flex_1().min_w(0).child(div().text_size(13).truncate().font_medium().child(title)).when(Boolean(note), (x) => x.child(div().text_size(11).text_color(t.muted).truncate().child(note))));
+      .child(v_flex().flex_1().min_w(0).child(div().text_size(12.5).truncate().font_medium().child(title)).when(Boolean(note), (x) => x.child(div().text_size(11).text_color(t.muted).truncate().child(note))));
     const repos = (s.repos ?? []).filter((r) => !q || r.nameWithOwner.toLowerCase().includes(q));
     return v_flex().id("picker").size_full().bg(t.popover).text_color(t.foreground)
-      .child(div().px(12).pt(10).pb(8).text_size(12).font_semibold().child("Switch repository"))
+      .child(div().px(12).pt(10).pb(8).text_size(11.5).font_semibold().child("Switch repository"))
       .child(h_flex().mx(10).mb(8).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border)
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(glyph("search", 14, t.muted)).child(Input.new(this.pickInput).flex_1().h_full().text_size(12.5)))
       .child(v_flex().id("picker-list").flex_none().h(372).overflow_y_scrollbar().px(4).pb(6)
         .when(!q, (x) => x.child(row("pick-follow", "terminal", "Follow the terminal", s.repo ?? "Shows the focused terminal's repository", !s.pin, () => this.pick(null)))
           .child(row("pick-all", "repos", "All repositories", "Issues and pull requests across your accounts", s.pin === "all", () => this.pick("all")))
           .child(div().mx(10).my(6).h(1).bg(t.border)))
-        .when(!s.repos && !s.error, (x) => x.child(div().px(12).py(8).text_size(12).text_color(t.muted).child("Loading repositories…")))
-        .when(Boolean(s.error), (x) => x.child(div().px(12).py(8).text_size(12).text_color(p.closed).child(s.error)))
-        .when(Boolean(s.repos) && !repos.length, (x) => x.child(div().px(12).py(8).text_size(12).text_color(t.muted).child(`No repository matches “${s.q.trim()}”`)))
+        .when(!s.repos && !s.error, (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(t.muted).child("Loading repositories…")))
+        .when(Boolean(s.error), (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(p.closed).child(s.error)))
+        .when(Boolean(s.repos) && !repos.length, (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(t.muted).child(`No repository matches “${s.q.trim()}”`)))
         .children(repos.map((r) => row(`pick-${r.nameWithOwner}`, r.isPrivate ? "lock" : "repo", r.nameWithOwner, `${r.primaryLanguage?.name ? `${r.primaryLanguage.name} · ` : ""}updated ${ago(r.pushedAt)}`, s.pin === r.nameWithOwner, () => this.pick(r.nameWithOwner)))));
   }
 
@@ -649,17 +650,17 @@ export default class GitHub extends View {
   renderCreate(t) {
     const p = primer(t), f = this.form, ok = Boolean(this.titleInput.value().trim());
     return v_flex().id("create").size_full().bg(t.background).text_color(t.foreground).px(24).py(18).gap(14)
-      .child(h_flex().gap(8).items_center().child(glyph("issue-open", 16, p.open)).child(div().text_size(16).font_semibold().child("New issue"))
-        .child(div().text_size(13).text_color(t.muted).child(`in ${f.repo}`)).child(div().flex_1())
+      .child(h_flex().gap(8).items_center().child(glyph("issue-open", 16, p.open)).child(div().text_size(13).font_semibold().child("New issue"))
+        .child(div().text_size(12.5).text_color(t.muted).child(`in ${f.repo}`)).child(div().flex_1())
         .child(button("create-close", "", t, () => closeOverlay(f.overlay), { icon: "close", invisible: true })))
-      .child(v_flex().gap(6).child(div().text_size(12).font_semibold().child("Title"))
+      .child(v_flex().gap(6).child(div().text_size(11.5).font_semibold().child("Title"))
         .child(div().id("create-title").h(34).px(10).flex().items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border).cursor_text()
-          .child(Input.new(this.titleInput).w_full().h_full().text_size(14))))
-      .child(v_flex().flex_1().min_h(0).gap(6).child(div().text_size(12).font_semibold().child("Description"))
+          .child(Input.new(this.titleInput).w_full().h_full().text_size(12.5))))
+      .child(v_flex().flex_1().min_h(0).gap(6).child(div().text_size(11.5).font_semibold().child("Description"))
         .child(div().id("create-body").flex_1().min_h(0).overflow_y_scrollbar().px(10).py(8).rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border).cursor_text()
-          .child(Textarea.new(this.bodyInput).w_full().text_size(13.5))))
+          .child(Textarea.new(this.bodyInput).w_full().text_size(12.5))))
       .child(h_flex().gap(8).items_center()
-        .child(div().flex_1().text_size(12).text_color(f.error ? p.closed : t.muted).child(f.error ?? "Tip: a clear expected behavior makes the agent brief much better."))
+        .child(div().flex_1().text_size(11.5).text_color(f.error ? p.closed : t.muted).child(f.error ?? "Tip: a clear expected behavior makes the agent brief much better."))
         .child(button("create-cancel", "Cancel", t, () => closeOverlay(f.overlay)))
         .child(button("create-submit", f.busy ? "Creating…" : "Create issue", t, (_e, cx) => this.submit(cx), { primary: true, enabled: ok && !f.busy })));
   }
