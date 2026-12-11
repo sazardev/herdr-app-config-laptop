@@ -303,7 +303,7 @@ export default class Cloudflare extends View {
           openUrl(`https://dash.cloudflare.com/${d.accountId}/workers/services/view/${encodeURIComponent(r.name)}`),
           (cx) => this.copy(r.name, cx))
           .child(div().flex_1().min_w(0).truncate().text_size(12.5).child(r.name))
-          .when(!narrow, (el) => el.child(div().w(40).flex_none().h(4).rounded(2).bg(t.border).overflow_hidden()
+          .when(!narrow, (el) => el.child(div().w(40).flex_none().h(4).rounded(2).bg("#00000000").overflow_hidden()
             .child(div().h_full().w(`${Math.round((r.requests / max) * 100)}%`).rounded(2).bg(t.accent))))
           .child(div().flex_none().text_size(11.5).text_color(t.muted).child(fmtNum(r.requests)))
           .when(r.errors > 0, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.blocked).child("err")))));

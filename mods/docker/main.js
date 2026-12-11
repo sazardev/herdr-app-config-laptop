@@ -371,7 +371,7 @@ export default class Docker extends View {
         detailRows.push(div().px(8).py(6).text_size(11).text_color(t.dim).child("No mounts."));
       } else {
         for (const m of mounts) {
-          detailRows.push(v_flex().flex_none().px(8).py(4).gap(2).border_b(0)
+          detailRows.push(v_flex().flex_none().px(8).py(4).gap(2)
             .child(h_flex().gap(6).items_center()
               .child(div().text_size(10.5).font_semibold().text_color(t.foreground).child(m.Destination || "?"))
               .child(div().text_size(10).text_color(t.muted).child(m.Mode || "")))

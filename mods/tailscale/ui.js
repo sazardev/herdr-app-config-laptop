@@ -91,7 +91,7 @@ export function metric(t, label, value, color) {
 
 /** A thin usage bar; its fill slides when the value changes. */
 export function bar(t, pct, color) {
-  return div().flex_1().min_w(20).h(4).rounded(2).bg(t.border).overflow_hidden()
+  return div().flex_1().min_w(20).h(4).rounded(2).bg("#00000000").overflow_hidden()
     .child(div().h_full().w(`${Math.max(0, Math.min(100, pct))}%`).rounded(2).bg(color ?? t.accent)
       .transition("width", { duration: 260, easing: "ease-out" }));
 }
@@ -133,7 +133,7 @@ export function loading(t, text) {
       .child(svg("mods/workspace-chrome/spinner.svg").size(14).text_color(t.accent).spin(900))
       .child(div().text_size(size.second).text_color(t.muted).loop("opacity", { from: 0.55, to: 1, period: 1400 }).child(text))
       .child(div().text_size(12).text_color(t.dim).frames([".", "..", "...", "...."], 320)))
-    .child(div().w(120).h(2).rounded(1).bg(t.border).overflow_hidden()
+    .child(div().w(120).h(2).rounded(1).bg("#00000000").overflow_hidden()
       .child(div().h_full().w(8).rounded(1).bg(t.accent).loop("width", { from: 8, to: 120, period: 1300 })));
 }
 

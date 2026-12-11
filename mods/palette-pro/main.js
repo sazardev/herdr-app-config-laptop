@@ -491,8 +491,8 @@ export default class Palette extends View {
           .gap(10)
           .items_center()
           .rounded(9)
-          .border_1()
-          .border_color(t.accent)
+          
+          
           .bg(t.background)
           .child(svg(win()?.platform === "macos" ? "mods/palette-pro/command.svg" : "mods/workspace-chrome/search.svg").size(16).text_color(t.dim))
           .child(Input.new(this.input).flex_1().h_full().text_size(12.5).text_color(t.foreground))

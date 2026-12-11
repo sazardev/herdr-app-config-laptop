@@ -16,10 +16,12 @@ its tab, and answers to the same `pane.*` commands and keys
 ## Decision
 
 Mods are panes. The `panel` column and the `panel-body` stack are gone
-from `layouts/omarchy.json`; panes keep a border/focus frame but no app
-header bar (tried with the shipped `pane` header, removed at the
-person's request: mods draw their own title row, terminals stay clean).
-Pane commands and the drag grip work regardless.
+from `layouts/omarchy.json`; panes have no frame and no app header bar
+(tried with the shipped `pane` header and a border/focus frame, removed
+at the person's request along with every other border, shadow and
+gradient in the layout and the personal mods: mods draw their own title
+row, terminals stay clean). Pane commands and the drag grip work
+regardless.
 
 - The app-bar buttons (`mods/icon-tabs`) toggle a pane: open with
   `pane.split --direction right` (sized back to the old panel width),

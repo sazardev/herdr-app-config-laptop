@@ -373,7 +373,7 @@ export default class Git extends View {
   empty(text, t) { return div().px(8).py(2).text_size(11.5).text_color(t.dim).child(text); }
 
   diffView(t, mono) {
-    return v_flex().mx(8).mb(6).py(4).rounded(6).border_1().border_color(t.border).bg(t.canvas).font_family(mono).text_size(11).overflow_hidden()
+    return v_flex().mx(8).mb(6).py(4).rounded(6).bg(t.canvas).font_family(mono).text_size(11).overflow_hidden()
       .children(this.diff.length ? this.diff.map((r) => r.kind === "@"
         ? div().px(8).h(18).flex_none().truncate().text_color(t.dim).bg(t.raised).child(r.text)
         : h_flex().h(17).flex_none().gap(8).when(r.kind === "+", (e) => e.bg(t.ansi2 + "22")).when(r.kind === "-", (e) => e.bg(t.ansi1 + "22"))
@@ -483,14 +483,14 @@ export default class Git extends View {
             if (pane) run("pane.close", { pane: pane.pane });
           })))
         .when(Boolean(this.root), (e) => e
-          .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).border_1().border_color(this.typing ? t.accent : t.input).bg(t.canvas)
+          .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).bg(t.canvas)
             .cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(11.5).text_color(t.foreground)))
           .child(h_flex().gap(6)
             .child(div().id("commit").flex_1().h(28).flex().items_center().justify_center().rounded(6).text_size(11.5)
               .bg(canCommit ? t.solid : t.raised).text_color(canCommit ? t.solid_foreground : t.dim)
               .when(canCommit, (e) => e.cursor_pointer().hover((s) => s.opacity(0.9))).on_click((_e, cx) => this.commit(cx))
               .child(this.busy === "Commit" ? "Committing…" : staged.length || !this.files.length ? "✓ Commit" : "✓ Commit All"))
-            .when(Boolean(syncLabel), (e) => e.child(div().id("sync").h(28).px(10).flex().items_center().rounded(6).text_size(11.5).border_1().border_color(t.input)
+            .when(Boolean(syncLabel), (e) => e.child(div().id("sync").h(28).px(10).flex().items_center().rounded(6).text_size(11.5)
               .cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.upstream ? this.sync(cx) : this.publish(cx))
               .child(this.busy && this.busy !== "Commit" && ["Sync", "Pull", "Push", "Publish"].includes(this.busy) ? `${this.busy}…` : syncLabel)))))
         .when(Boolean(this.root) && Boolean(this.upstream), (e) => e.child(div().text_size(10).text_color(t.dim).truncate().child(`tracking ${this.upstream}`)))

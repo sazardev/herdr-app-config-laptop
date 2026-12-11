@@ -168,7 +168,7 @@ export default class Audio extends View {
         .child(div().flex_none().text_size(size.meta).text_color(m.muted ? t.blocked : t.dim).child(m.muted ? "muted" : `${volume}%`)))
       .child(Slider.new(this.vol).child(
         SliderTrack.new(this.vol).flex().items_center().h(22).w_full().child(
-          SliderIndicator.new(this.vol).relative().w_full().h(5).rounded(3).bg(t.border)
+          SliderIndicator.new(this.vol).relative().w_full().h(5).rounded(3).bg("#00000000")
             .range_style((fill) => fill.rounded(3).bg(m.muted ? t.dim : t.accent))
             .child(SliderThumb.new(this.vol).size(12).rounded(6).bg(m.muted ? t.dim : t.accent).ml(-6)),
         ),

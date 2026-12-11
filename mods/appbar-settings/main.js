@@ -194,7 +194,7 @@ export default class AppbarSettings extends View {
   heading(t, title) {
     return h_flex().h(22).items_center().gap(6)
       .child(div().text_size(10.5).font_medium().text_color(t.dim).child(title))
-      .child(div().flex_1().h(1).bg(t.border));
+      .child(div().flex_1().h(1).bg("#00000000"));
   }
 
   render(cx) {

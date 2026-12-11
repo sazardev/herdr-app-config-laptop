@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Flat pass: every border, focus ring, shadow and gradient is gone from
+  the Omarchy layout and the personal mods (pane frame, GitHub chips and
+  buttons, segmented controls, palette input, bar tracks). Shipped
+  Herdr mods and layouts keep their own look; the app rewrites them.
 - Panel mods are panes now (ADR-0010, supersedes ADR-0001): the right
   sidebar stack (`panel-body`) is gone from `layouts/omarchy.json` and
   panes get a border/focus frame (no app header bar: each mod draws its

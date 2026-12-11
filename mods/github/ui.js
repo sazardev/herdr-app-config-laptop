@@ -84,7 +84,7 @@ export function labelChip(l, t, small = false) {
   const c = (l.color ?? "888888").replace("#", "");
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16));
   const light = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.35;
-  return div().h(small ? 18 : 20).px(small ? 6 : 7).flex_none().flex().items_center().rounded(10).border_1().border_color(`#${c}66`).bg(`#${c}2e`)
+  return div().h(small ? 18 : 20).px(small ? 6 : 7).flex_none().flex().items_center().rounded(10).bg(`#${c}2e`)
     .text_size(small ? 11 : 12).font_medium().text_color(light ? `#${c}` : t.foreground).child(l.name);
 }
 
@@ -100,7 +100,7 @@ export function button(id, label, t, onClick, { primary = false, invisible = fal
   const p = primer(t), solid = primary && enabled, h = small ? 24 : 28;
   return h_flex().id(id).h(h).px(label === "" ? (small ? 5 : 7) : (small ? 7 : 10)).gap(6).flex_none().items_center().justify_center().rounded(6)
     .text_size(small ? 11.5 : 12.5).font_medium()
-    .bg(solid ? p.button : invisible ? "#00000000" : t.raised).border_1().border_color(solid ? p.button : invisible ? "#00000000" : t.border)
+    .bg(solid ? p.button : invisible ? "#00000000" : t.raised)
     .text_color(solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim)
     .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.bounds) pressed = e.bounds; })
     .when(enabled, (e) => e.cursor_pointer().hover((s) => s.bg(solid ? p.buttonHover : t.hover).text_color(solid ? p.buttonText : t.foreground)).on_click(onClick))
@@ -115,11 +115,11 @@ export const counter = (n, t, on = false) => div().h(18).min_w(18).px(6).flex_no
 
 // A segmented control (GitHub's SegmentedControl / filter toggles).
 export function segmented(id, items, value, t, onPick) {
-  return h_flex().id(id).flex_none().h(28).p(2).gap(2).rounded(7).bg(t.raised).border_1().border_color(t.border)
+  return h_flex().id(id).flex_none().h(28).p(2).gap(2).rounded(7).bg(t.raised)
     .children(items.map(([key, label]) => {
       const on = key === value;
       return h_flex().id(`${id}-${key}`).h_full().px(9).gap(5).items_center().rounded(5).text_size(11.5).cursor_pointer()
-        .bg(on ? t.background : "#00000000").when(on, (e) => e.border_1().border_color(t.border).font_semibold())
+        .bg(on ? t.background : "#00000000").when(on, (e) => e.font_semibold())
         .text_color(on ? t.foreground : t.muted).hover((s) => s.text_color(t.foreground))
         .on_click((_e, cx) => onPick(key, cx)).child(label);
     }));
@@ -128,11 +128,11 @@ export function segmented(id, items, value, t, onPick) {
 // GitHub's Blankslate: an icon, a heading, a line, and what to do next.
 export function blankslate(t, { icon: name, title, body, actions = [], code = null, tone = null }) {
   return v_flex().flex_none().w_full().items_center().px(16).py(24).gap(6)
-    .child(div().size(32).mb(2).rounded(16).flex().items_center().justify_center().bg(t.raised).border_1().border_color(t.border)
+    .child(div().size(32).mb(2).rounded(16).flex().items_center().justify_center().bg(t.raised)
       .child(name === "spin" ? spinner(15, t.muted) : glyph(name, 15, tone ?? t.muted)))
     .child(div().text_size(12.5).font_semibold().text_color(t.foreground).text_center().child(title))
     .when(Boolean(body), (e) => e.child(div().max_w(300).text_size(11.5).text_color(t.muted).text_center().child(body)))
-    .when(Boolean(code), (e) => e.child(div().mt(4).px(10).py(6).rounded(6).bg(t.raised).border_1().border_color(t.border)
+    .when(Boolean(code), (e) => e.child(div().mt(4).px(10).py(6).rounded(6).bg(t.raised)
       .font_family("JetBrains Mono").text_size(11.5).text_color(t.foreground).child(code)))
     .when(actions.length > 0, (e) => e.child(h_flex().mt(8).gap(8).flex_wrap().justify_center().children(actions)));
 }
@@ -147,5 +147,5 @@ export function skeleton(t, rows = 6) {
 }
 
 // A small pill of muted text ("Owner", "bot", "Draft").
-export const badge = (label, t, color = null) => div().h(20).px(7).flex_none().flex().items_center().rounded(10).border_1()
-  .border_color(color ? `${color}66` : t.border).text_size(11.5).font_medium().text_color(color ?? t.muted).child(label);
+export const badge = (label, t, color = null) => div().h(20).px(7).flex_none().flex().items_center().rounded(10)
+  .text_size(11.5).font_medium().text_color(color ?? t.muted).child(label);

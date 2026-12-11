@@ -59,7 +59,7 @@ function location(last) {
 // In progress / In review on a row: why, in the stage's color (work.js).
 function stagePill({ stage, why, agent }, p, t) {
   const color = stage === "review" ? p.link : agent?.status === "blocked" ? p.closed : p.attention;
-  return h_flex().h(18).px(6).gap(4).flex_none().items_center().rounded(9).border_1().border_color(`${color}66`).bg(`${color}1a`).text_size(10.5).font_semibold().text_color(color)
+  return h_flex().h(18).px(6).gap(4).flex_none().items_center().rounded(9).bg(`${color}1a`).text_size(10.5).font_semibold().text_color(color)
     .child(agent?.status === "working" ? spinner(10, color) : glyph(agent ? "agent" : stage === "review" ? "pr-open" : "clock", 10, color)).child(why);
 }
 
@@ -266,7 +266,7 @@ export default class GitHub extends View {
     const meta = [`#${item.number}`, this.all() ? item.repo.split("/")[1] : null, kind === "pr" && item.headRefName ? item.headRefName : null, `${String(item.state).toUpperCase() === "OPEN" ? "opened" : "updated"} ${ago(String(item.state).toUpperCase() === "OPEN" ? item.createdAt : item.updatedAt)}`, item.author?.login ? `by ${item.author.login.replace(/^app\//, "")}` : null].filter(Boolean).join(" · ");
     const review = { APPROVED: ["check", p.open, "Approved"], CHANGES_REQUESTED: ["x-circle", p.closed, "Changes requested"] }[item.reviewDecision];
     const s = stageOf(item, this.work[ref(item)], this.agentsNow, kind), work = s.stage === "doing" || s.agent || (s.stage === "review" && kind === "issue") ? s : null;
-    return this.hoverable(h_flex().id(key).relative().flex_none().px(12).py(9).gap(10).items_start().border_b(1).border_color(t.border).cursor_pointer()
+    return this.hoverable(h_flex().id(key).relative().flex_none().px(12).py(9).gap(10).items_start().cursor_pointer()
       .bg(hovered ? t.hover : "#00000000")
       .on_click(() => this.open(item, kind))
       .on_mouse_down("right", () => this.copyItem(item))
@@ -284,12 +284,12 @@ export default class GitHub extends View {
         .when(Boolean(work), (e) => e.child(stagePill(work, p, t)))
         .when(item.assignees?.length > 0, (e) => e.child(div().text_size(11).text_color(t.dim).child(item.assignees.map((a) => a.login).join(", ")))))
       // Over the row's corner, so showing them never moves the text.
-      .when(hovered, (e) => e.child(div().absolute().top(5).right(8).p(2).rounded(7).bg(t.raised).border_1().border_color(t.border).child(this.rowActions(item, kind, t, s)))), key);
+      .when(hovered, (e) => e.child(div().absolute().top(5).right(8).p(2).rounded(7).bg(t.raised).child(this.rowActions(item, kind, t, s)))), key);
   }
 
   runRow(r, t) {
     const p = primer(t), key = `run-${r.databaseId}`, hovered = this.hover === key, [g, color] = runState(r, p);
-    return this.hoverable(h_flex().id(key).relative().flex_none().px(12).py(9).gap(10).items_start().border_b(1).border_color(t.border).cursor_pointer()
+    return this.hoverable(h_flex().id(key).relative().flex_none().px(12).py(9).gap(10).items_start().cursor_pointer()
       .bg(hovered ? t.hover : "#00000000").on_click(() => this.openRun(r))
       .on_mouse_down("right", () => copyMenu([["Copy link", r.url], ["Copy rerun command", `gh run rerun ${r.databaseId} -R ${r.repo} --failed`]], "pointer"))
       .child(div().pt(2).child(glyphOf(g, 16, color, t)))
@@ -300,7 +300,7 @@ export default class GitHub extends View {
           .child(div().child(`#${r.number}`))
           .child(div().px(5).rounded(4).bg(`${p.link}1f`).text_color(p.link).font_family("JetBrains Mono").text_size(11).child(r.headBranch))
           .child(div().child(`${r.event} · ${ago(r.createdAt)}`))))
-      .when(hovered && /failure|timed_out/.test(r.conclusion ?? ""), (e) => e.child(div().absolute().top(5).right(8).p(2).rounded(7).bg(t.raised).border_1().border_color(t.border).child(button(`rerun-${r.databaseId}`, "", t, (_e, cx) => {
+      .when(hovered && /failure|timed_out/.test(r.conclusion ?? ""), (e) => e.child(div().absolute().top(5).right(8).p(2).rounded(7).bg(t.raised).child(button(`rerun-${r.databaseId}`, "", t, (_e, cx) => {
         cx.spawn(async (cx) => { try { await gh(["run", "rerun", String(r.databaseId), "-R", r.repo, "--failed"]); notify({ title: "Re-running failed jobs", body: r.workflowName, level: "success" }); this.refresh(cx); } catch (err) { notify({ title: "Re-run failed", body: String(err.message), level: "error" }); } });
       }, { icon: "refresh", invisible: true, small: true, tooltip: "Re-run failed jobs" })))), key);
   }
@@ -308,7 +308,7 @@ export default class GitHub extends View {
   milestoneRow(m, t) {
     const p = primer(t), total = m.open + m.closed, pct = total ? Math.round(m.closed * 100 / total) : 0;
     const late = m.state === "open" && m.due && Date.parse(m.due) < Date.now();
-    return h_flex().id(`ms-${m.number}`).flex_none().px(12).py(10).gap(10).items_start().border_b(1).border_color(t.border).cursor_pointer().hover((s) => s.bg(t.hover))
+    return h_flex().id(`ms-${m.number}`).flex_none().px(12).py(10).gap(10).items_start().cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => { this.f.issues = { state: "open", mine: false, milestone: m.title }; keep("filters", this.f); this.setTab("issues", cx); })
       .on_mouse_down("right", () => openUrl(m.url))
       .child(div().pt(2).child(glyph("milestone", 16, m.state === "open" ? p.open : p.done)))
@@ -322,7 +322,7 @@ export default class GitHub extends View {
   }
 
   projectRow(pj, t) {
-    return h_flex().id(`pj-${pj.owner}-${pj.number}`).flex_none().px(12).py(10).gap(10).items_start().border_b(1).border_color(t.border).cursor_pointer().hover((s) => s.bg(t.hover))
+    return h_flex().id(`pj-${pj.owner}-${pj.number}`).flex_none().px(12).py(10).gap(10).items_start().cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click(() => openUrl(pj.url))
       .child(div().pt(2).child(glyph("project", 16, t.muted)))
       .child(v_flex().flex_1().min_w(0).gap(4)
@@ -335,7 +335,7 @@ export default class GitHub extends View {
   repoRow(r, t, counts) {
     const p = primer(t), local = this.locals[r.nameWithOwner], c = counts[r.nameWithOwner] ?? {};
     const [owner, name] = r.nameWithOwner.split("/");
-    return h_flex().id(`repo-${r.nameWithOwner}`).flex_none().px(12).py(10).gap(10).items_start().border_b(1).border_color(t.border).cursor_pointer().hover((s) => s.bg(t.hover))
+    return h_flex().id(`repo-${r.nameWithOwner}`).flex_none().px(12).py(10).gap(10).items_start().cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => this.setPin(this.where().space, r.nameWithOwner, cx))
       .on_mouse_down("right", () => openUrl(r.url))
       .child(div().pt(2).child(glyph(r.isPrivate ? "lock" : "repo", 16, t.muted)))
@@ -355,7 +355,7 @@ export default class GitHub extends View {
   // ---- drawing: tab bodies ----
   listHeader(tab, t) {
     const p = primer(t), f = this.f[tab] ?? {}, states = STATES[tab];
-    const head = h_flex().flex_none().h(38).px(12).gap(14).items_center().bg(t.raised).border_b(1).border_color(t.border).text_size(12.5);
+    const head = h_flex().flex_none().h(38).px(12).gap(14).items_center().bg(t.raised).text_size(12.5);
     if (states) {
       head.children(states.map(([s, g, label]) => {
         const on = f.state === s, e = this.data[this.key(tab, { ...this.filters(tab), state: s })], n = e?.items?.length;
@@ -371,15 +371,15 @@ export default class GitHub extends View {
           .on_click((_e, cx) => this.setFilter("actions", { failing: true }, cx)).child(glyph("x-circle", 14, f.failing ? p.closed : t.muted)).child("Failing"));
     }
     head.child(div().flex_1());
-    if (tab === "issues" && f.milestone) head.child(h_flex().id("ms-chip").h(22).px(8).gap(5).items_center().rounded(11).border_1().border_color(t.border).text_size(11.5).cursor_pointer()
+    if (tab === "issues" && f.milestone) head.child(h_flex().id("ms-chip").h(22).px(8).gap(5).items_center().rounded(11).text_size(11.5).cursor_pointer()
       .hover((x) => x.bg(t.hover)).on_click((_e, cx) => this.setFilter("issues", { milestone: null }, cx))
       .child(glyph("milestone", 12, t.muted)).child(div().max_w(120).truncate().child(f.milestone)).child(glyph("close", 11, t.muted)));
     if (tab === "issues" || tab === "prs") head.child(h_flex().id(`mine-${tab}`).h(22).px(8).gap(5).items_center().rounded(11).text_size(11.5).cursor_pointer()
-      .border_1().border_color(f.mine ? p.link : t.border).bg(f.mine ? `${p.link}1f` : "#00000000").text_color(f.mine ? p.link : t.muted)
+      .bg(f.mine ? `${p.link}1f` : "#00000000").text_color(f.mine ? p.link : t.muted)
       .hover((x) => x.text_color(t.foreground)).on_click((_e, cx) => this.setFilter(tab, { mine: !f.mine }, cx))
       .tooltip(tab === "prs" ? "Opened by you" : "Assigned to you").child(glyph("user", 12, f.mine ? p.link : t.muted)).child(tab === "prs" ? "Mine" : "Assigned"));
     if (tab === "actions" && this.locals[this.repo()]) head.child(h_flex().id("runs-branch").h(22).px(8).gap(5).items_center().rounded(11).text_size(11.5).cursor_pointer()
-      .border_1().border_color(f.branch ? p.link : t.border).bg(f.branch ? `${p.link}1f` : "#00000000").text_color(f.branch ? p.link : t.muted)
+      .bg(f.branch ? `${p.link}1f` : "#00000000").text_color(f.branch ? p.link : t.muted)
       .on_click((_e, cx) => this.setFilter("actions", { branch: !f.branch }, cx)).tooltip("Runs of the local checkout's branch")
       .child(glyph("branch", 12, f.branch ? p.link : t.muted)).child(f.branch && this.locals[this.repo()]?.branch ? this.locals[this.repo()].branch : "This branch"));
     return head;
@@ -535,13 +535,13 @@ export default class GitHub extends View {
 
   search(t) {
     return h_flex().flex_none().px(10).py(8).gap(6).items_center()
-      .child(h_flex().id("filter").flex_1().min_w(0).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(this.typing ? primer(t).link : t.border).cursor_text()
+      .child(h_flex().id("filter").flex_1().min_w(0).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background).cursor_text()
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .child(glyph("search", 14, t.muted)).child(Input.new(this.input).flex_1().h_full().text_size(12.5).text_color(t.foreground)));
   }
 
   shell(t) {
-    return v_flex().id("github").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(12.5);
+    return v_flex().id("github").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).text_color(t.foreground).text_size(12.5);
   }
 
   render(cx) {
@@ -611,12 +611,12 @@ export default class GitHub extends View {
     const repos = (s.repos ?? []).filter((r) => !q || r.nameWithOwner.toLowerCase().includes(q));
     return v_flex().id("picker").size_full().bg(t.popover).text_color(t.foreground)
       .child(div().px(12).pt(10).pb(8).text_size(11.5).font_semibold().child("Switch repository"))
-      .child(h_flex().mx(10).mb(8).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border)
+      .child(h_flex().mx(10).mb(8).h(30).px(9).gap(7).items_center().rounded(6).bg(t.input ?? t.background)
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(glyph("search", 14, t.muted)).child(Input.new(this.pickInput).flex_1().h_full().text_size(12.5)))
       .child(v_flex().id("picker-list").flex_none().h(372).overflow_y_scrollbar().px(4).pb(6)
         .when(!q, (x) => x.child(row("pick-follow", "terminal", "Follow the terminal", s.repo ?? "Shows the focused terminal's repository", !s.pin, () => this.pick(null)))
           .child(row("pick-all", "repos", "All repositories", "Issues and pull requests across your accounts", s.pin === "all", () => this.pick("all")))
-          .child(div().mx(10).my(6).h(1).bg(t.border)))
+          .child(div().mx(10).my(6).h(1).bg("#00000000")))
         .when(!s.repos && !s.error, (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(t.muted).child("Loading repositories…")))
         .when(Boolean(s.error), (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(p.closed).child(s.error)))
         .when(Boolean(s.repos) && !repos.length, (x) => x.child(div().px(12).py(8).text_size(11.5).text_color(t.muted).child(`No repository matches “${s.q.trim()}”`)))
@@ -661,10 +661,10 @@ export default class GitHub extends View {
         .child(div().text_size(12.5).text_color(t.muted).child(`in ${f.repo}`)).child(div().flex_1())
         .child(button("create-close", "", t, () => closeOverlay(f.overlay), { icon: "close", invisible: true })))
       .child(v_flex().gap(6).child(div().text_size(11.5).font_semibold().child("Title"))
-        .child(div().id("create-title").h(34).px(10).flex().items_center().rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border).cursor_text()
+        .child(div().id("create-title").h(34).px(10).flex().items_center().rounded(6).bg(t.input ?? t.background).cursor_text()
           .child(Input.new(this.titleInput).w_full().h_full().text_size(12.5))))
       .child(v_flex().flex_1().min_h(0).gap(6).child(div().text_size(11.5).font_semibold().child("Description"))
-        .child(div().id("create-body").flex_1().min_h(0).overflow_y_scrollbar().px(10).py(8).rounded(6).bg(t.input ?? t.background).border_1().border_color(t.border).cursor_text()
+        .child(div().id("create-body").flex_1().min_h(0).overflow_y_scrollbar().px(10).py(8).rounded(6).bg(t.input ?? t.background).cursor_text()
           .child(Textarea.new(this.bodyInput).w_full().text_size(12.5))))
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().text_size(11.5).text_color(f.error ? p.closed : t.muted).child(f.error ?? "Tip: a clear expected behavior makes the agent brief much better."))

@@ -33,8 +33,7 @@
           "sheet": {
             "background": "chrome",
             "corners": null,
-            "gap": 4,
-            "divider": null
+            "gap": 4
           },
           "main": {
             "background": "chrome",
@@ -58,8 +57,7 @@
           "sheet": {
             "background": "chrome",
             "corners": null,
-            "gap": 8,
-            "divider": null
+            "gap": 8
           },
           "main": {
             "background": "chrome",
@@ -83,8 +81,7 @@
           "sheet": {
             "background": "chrome",
             "corners": null,
-            "gap": 12,
-            "divider": null
+            "gap": 12
           },
           "main": {
             "background": "chrome",
@@ -652,15 +649,7 @@
                       "focus_lone": false,
                       "veil": 0.15000000596046448,
                       "gap": 1,
-                      "lone": true,
-                      "border": {
-                        "width": 1,
-                        "color": "border"
-                      },
-                      "focus": {
-                        "width": 1,
-                        "color": "accent"
-                      }
+                      "lone": true
                     }
                   },
                   "background": "background"
