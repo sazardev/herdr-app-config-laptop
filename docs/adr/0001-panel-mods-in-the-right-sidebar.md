@@ -1,6 +1,6 @@
 # ADR-0001: Panel mods live in the right sidebar stack
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0010](0010-panel-mods-are-panes.md)
 
 ## Context
 

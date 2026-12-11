@@ -6,13 +6,13 @@
 // `palette` in their mod.json. Enter runs, ↑/↓ move, Esc closes.
 // Based on the frame's palette (frames are rewritten on every start, so
 // this one lives in mods/ and opens with mod.open instead of app.palette):
-// it adds one-tap entries for every sidebar panel, hover selection sync,
+// it adds one-tap entries for every panel mod (as a pane), hover selection sync,
 // Home/End, and a taller list (12 rows).
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exists, readdir, readFile } from "fs/promises";
-import { appHome, commands, layouts, keys, run, theme, themes, settings, props, closeOverlay, openOverlay, shared, window as win } from "herdr";
+import { appHome, commands, layouts, keys, run, theme, themes, settings, props, closeOverlay, openOverlay, shared, panes, focused, window as win } from "herdr";
 
 // The list keeps one height while you move: rows and group titles have fixed
 // heights, and the window shows as many as fit in LIST_H.
@@ -24,7 +24,8 @@ const HEAD_H = 26;
 const LIST_H = SHOWN * ROW_H;
 const GROUPS = ["Recent", "Panel", "Quick", "Tab", "Pane", "Space", "Layout", "Terminal", "Agent", "Window", "Mod", "App"];
 
-// Every right-sidebar panel of the Omarchy layout: [id, label, icon, words].
+// Every panel mod of the Omarchy layout, opened as a pane: [id, label, icon, words].
+// The id is also the mod folder, except git, which lives in git-panel.
 const PANELS = [
   ["files", "Files", "mods/files/file.svg", "panel files explorer"],
   ["changes", "Changes", "mods/changes/changes.svg", "panel git diff"],
@@ -179,14 +180,14 @@ function entries(mods = []) {
     .filter(([n]) => !(mac && n.startsWith("window.")))
     .map(([name, args, group, title, words]) => ({ name, args, group, title, words }));
   for (const [id, label, icon, words] of PANELS) {
-    list.push({ name: "layout.select", args: { stack: "panel-body", child: id }, group: "Panel", title: `Panel: ${label}`, words, icon });
+    list.push({ name: "panel.toggle", args: { mod: id === "git" ? "git-panel" : id }, group: "Panel", title: `Panel: ${label}`, words: `${words} pane split toggle`, icon });
   }
   // One-tap setups for the way this machine works: a fresh space already
   // running the agent, and the config popup.
   for (const [agent, label] of [["opencode", "OpenCode"], ["claude", "Claude"], ["grok", "Grok"]]) {
     list.push({ name: "space.new", args: { argv: [agent] }, group: "Quick", title: `New space: ${label}`, words: `quick supervised ${agent} agent workspace` });
   }
-  list.push({ name: "mod.open", args: { name: "appbar-settings" }, group: "Quick", title: "Configure app bar & look", words: "settings config theme gaps zoom sounds panel width" });
+  list.push({ name: "mod.open", args: { name: "appbar-settings" }, group: "Quick", title: "Configure app bar & look", words: "settings config theme gaps zoom sounds" });
   const shown = layouts();
   for (const l of shown) {
     const t = { main: "Herdr", terminals: "Terminals", win98: "Herdr 98" }[l] ?? l.charAt(0).toUpperCase() + l.slice(1);
@@ -341,9 +342,13 @@ export default class Palette extends View {
     this.recent = [e.id, ...this.recent.filter((r) => r !== e.id)].slice(0, 20);
     localStorage.setItem("recent", JSON.stringify(this.recent));
     this.close();
-    if (e.name === "layout.select" && e.args.stack === "panel-body") {
-      run("layout.select", e.args);
-      run("layout.show", { id: "panel" });
+    if (e.name === "panel.toggle") {
+      // Same toggle as the app bar buttons: open beside the focused pane,
+      // focus where this tab already has it, close it when it has focus.
+      const tab = focused()?.tab;
+      const open = panes().find((p) => p.tab === tab && p.mod === e.args.mod);
+      if (open) run(open.focused ? "pane.close" : "pane.focus", { pane: open.pane });
+      else run("pane.split", { direction: "right", mod: e.args.mod });
     } else if (e.name === "mod.clone" && !e.args.name) {
       openOverlay({ mod: "prompt", kind: "dialog", width: 380, props: {
         title: "Duplicate mod", hint: "Mod to copy; creates <name>-copy",

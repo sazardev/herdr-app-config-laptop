@@ -1,4 +1,1 @@
-{
-  "place": "none",
-  "title": "Disk"
-}
+{ "place": "none", "title": "Disk", "focusable": true }

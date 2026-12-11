@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Panel mods are panes now (ADR-0010, supersedes ADR-0001): the right
+  sidebar stack (`panel-body`) is gone from `layouts/omarchy.json` and
+  panes get a border/focus frame (no app header bar: each mod draws its
+  own title row).
+  The app-bar buttons and the palette's Panel entries toggle a real
+  pane — split right at the old panel width, focus where the tab
+  already has it, close when focused — so mods split, zoom, swap,
+  resize, drag by the grip and take `pane.go`/`pane.close` like
+  terminals, several at once, kept per tab. Mods declare
+  `"focusable": true`; polling gates (`panelShown`, plus `github`,
+  `git-panel`, `docker`) count a pane copy as shown only in the shown
+  tab; close buttons close the
+  pane. The app-bar settings popup loses "Panel width".
 - `cmdhelp` overlay (`ctrl-shift-h`, or "Help: all commands & shortcuts"
   in the palette): every Herdr command with its arguments, bound keys
   and description in one searchable screen; Enter copies the

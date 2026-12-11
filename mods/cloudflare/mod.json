@@ -1,5 +1,6 @@
 {
   "place": "none",
   "title": "Cloudflare",
+  "focusable": true,
   "overlay": { "width": 820, "height": 600 }
 }

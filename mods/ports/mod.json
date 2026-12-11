@@ -1,4 +1,1 @@
-{
-  "place": "none",
-  "title": "Ports"
-}
+{ "place": "none", "title": "Ports", "focusable": true }

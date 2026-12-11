@@ -1,4 +1,1 @@
-{
-  "place": "none",
-  "title": "Audio"
-}
+{ "place": "none", "title": "Audio", "focusable": true }

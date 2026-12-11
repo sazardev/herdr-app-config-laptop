@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, loading, errorBox, body, dot, tag, section, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
+import { closeOwnPane, head, iconButton, loading, errorBox, body, dot, tag, section, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 10000;
 
@@ -101,7 +101,7 @@ export default class Tailscale extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("tailscale");
   }
 
   copyRow(t, key, label, value, cx) {

@@ -5,7 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, chip, NARROW, panelShown, size } from "./ui.js";
+import { closeOwnPane, head, iconButton, section, metric, bar, tone, loading, errorBox, body, foot, searchField, matches, chip, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 60000;
 const MAX_ENTRIES = 400;
@@ -197,7 +197,7 @@ export default class Disk extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("disk");
   }
 
   // ---- pieces ---------------------------------------------------------------

@@ -9,7 +9,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { theme, checking, window, exec, closeOverlay, props, run, settings } from "herdr";
-import {
+import { closeOwnPane,
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
   chip, empty, loading, errorBox, body as kitBody, foot, NARROW, panelShown, size,
 } from "./ui.js";
@@ -148,7 +148,7 @@ export default class Cloudflare extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("cloudflare");
   }
 
   // ---- pieces ---------------------------------------------------------------

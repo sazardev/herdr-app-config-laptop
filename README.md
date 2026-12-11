@@ -21,8 +21,12 @@ ours.
 
 ## Personal mods
 
-All of these live in the right sidebar panel (`panel-body` in
-`layouts/omarchy.json`) and share one look:
+All of these are panes of the tab (ADR-0010): the app-bar buttons open
+them beside the focused pane (`pane.split`), focus them where the tab
+already has them open, and close them when focused — so they split,
+zoom, swap, resize, drag and answer to `pane.go` like any terminal
+pane, and each tab keeps its own set at its own sizes. They share one
+look:
 
 | Mod | Title | What it does |
 |---|---|---|

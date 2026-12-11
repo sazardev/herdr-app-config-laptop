@@ -1,8 +1,18 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, run, checking } from "herdr";
+import { exec, theme, run, checking, panes, spaces } from "herdr";
 
 const PANEL = "panel";
+
+// As a pane this copy polls only while a docker pane is in the shown tab
+// (and not zoomed over). A pane copy is not told its pane id, so identify
+// by mod + shown tab; with no docker pane anywhere, shown.
+function shown() {
+  const tab = spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id;
+  const pane = tab ? panes().find((p) => p.tab === tab && p.mod === "docker") : null;
+  if (!pane) return !panes().some((p) => p.mod === "docker");
+  return !panes().some((p) => p.tab === pane.tab && p.zoomed && p.pane !== pane.pane);
+}
 
 export default class Docker extends View {
   init(_props, cx) {
@@ -27,8 +37,8 @@ export default class Docker extends View {
 
     if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(5000, (cx) => { if (this.dockerAvailable) this.refresh(cx); });
-    cx.timer.every(3000, (cx) => { if (this.selected && this.tab === "containers") this.refreshLogs(cx); });
+    cx.timer.every(5000, (cx) => { if (this.dockerAvailable && shown()) this.refresh(cx); });
+    cx.timer.every(3000, (cx) => { if (this.selected && this.tab === "containers" && shown()) this.refreshLogs(cx); });
   }
 
   shortError(e) {

@@ -6,7 +6,8 @@ not rewrite old ones (mark them superseded instead).
 
 | # | Title | Status |
 |---|---|---|
-| [0001](0001-panel-mods-in-the-right-sidebar.md) | Panel mods live in the right sidebar stack | Accepted |
+| [0001](0001-panel-mods-in-the-right-sidebar.md) | Panel mods live in the right sidebar stack | Superseded by 0010 |
+| [0010](0010-panel-mods-are-panes.md) | Panel mods are panes of the tab | Accepted |
 | [0002](0002-shared-ui-kit-copied-per-mod.md) | One shared UI kit, copied into each mod | Accepted |
 | [0003](0003-cloudflare-read-only-token.md) | Cloudflare access through a read-only API token | Accepted |
 | [0004](0004-cloudflare-mods-are-read-only.md) | Cloudflare mods are read-only | Accepted |

@@ -36,11 +36,18 @@ function find(node, id) {
   for (const c of node?.children ?? []) { const f = find(c, id); if (f) return f; }
   return null;
 }
-// Only the shown panel works; a pane copy always does.
+// Only the shown copy works. A stack copy needs its panel in front; a pane
+// copy needs its tab shown and not zoomed over. Overlays always work.
 function hidden() {
   const root = layout(), body = find(root, "panel-body");
-  if (!body?.children?.some((c) => c.content?.mod === "github")) return false;
-  return find(root, "panel")?.hidden || find(body, body.active)?.content?.mod !== "github";
+  if (body?.children?.some((c) => c.content?.mod === "github")) {
+    return find(root, "panel")?.hidden || find(body, body.active)?.content?.mod !== "github";
+  }
+  // A pane copy is not told its pane id, so identify by mod + shown tab.
+  const tab = spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id;
+  const pane = tab ? panes().find((p) => p.tab === tab && p.mod === "github") : null;
+  if (!pane) return panes().some((p) => p.mod === "github");
+  return panes().some((p) => p.tab === pane.tab && p.zoomed && p.pane !== pane.pane);
 }
 function location(last) {
   const space = spaces().find((s) => s.active), f = focused();

@@ -6,7 +6,7 @@
 
 import { div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState } from "gpui-base";
-import { layout } from "herdr";
+import { layout, panes, props, run, spaces } from "herdr";
 
 // Below this width a panel drops its secondary columns (bars, extra text).
 export const NARROW = 330;
@@ -20,7 +20,40 @@ export const size = {
   micro: 10, // the smallest detail (ids, paths)
 };
 
-/** A panel header: icon, title, an aside, and icon buttons on the right. */
+function findNode(node, want) {
+  if (!node || typeof node !== "object") return null;
+  if (node.id === want) return node;
+  for (const child of node.children ?? []) {
+    const hit = findNode(child, want);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** The shown tab's id, or null when no space is shown. */
+function shownTabId() {
+  return spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id ?? null;
+}
+
+/**
+ * This mod's pane in the shown tab, if any. A pane copy is not told its own
+ * pane id (props are only what the split was given), so copies identify by
+ * mod + shown tab: exact while the mod is open once, and the visible copy
+ * is always in the shown tab.
+ */
+function ownPane(id) {
+  const tab = shownTabId();
+  return tab ? panes().find((p) => p.tab === tab && p.mod === id) ?? null : null;
+}
+
+/** Close this mod's pane in the shown tab (its header ✕ keeps working too). */
+export function closeOwnPane(id) {
+  const pane = ownPane(id);
+  if (pane) run("pane.close", { pane: pane.pane });
+}
+
+/** A panel header: icon, title, an aside, and icon buttons on the right.
+ * Panes carry no app header in this layout, so the mod draws its own. */
 export function head(t, { icon, title, aside, buttons = [], tint = true }) {
   return h_flex().h(36).flex_none().px(8).gap(7).items_center()
     .when(Boolean(icon), (el) => el.child(
@@ -135,26 +168,26 @@ export function matches(filter, ...fields) {
 }
 
 /**
- * Whether this panel is the one in front: the panel column is shown and the
- * stack's active child is `id`. Mods keep living (and their timers running)
- * while hidden, so poll only when shown. Overlay copies pass props().overlay
- * and count as shown.
+ * Whether this copy is the one in front. Mods keep living (and their timers
+ * running) while hidden, so poll only when shown. Three shapes:
+ * - a stack copy (older layouts): the panel column is shown and the stack's
+ *   active child is `id`;
+ * - a pane copy: a pane of this mod is in the shown tab (see ownPane) and no
+ *   other pane of that tab is zoomed over it. A pane in a background tab
+ *   counts as hidden, whichever copy asks;
+ * - anything else (overlay copies): shown.
  */
 export function panelShown(id) {
-  const find = (node, want) => {
-    if (!node || typeof node !== "object") return null;
-    if (node.id === want) return node;
-    for (const child of node.children ?? []) {
-      const hit = find(child, want);
-      if (hit) return hit;
-    }
-    return null;
-  };
   const root = layout();
-  const panel = find(root, "panel");
-  if (panel && panel.hidden) return false;
-  const stack = find(root, "panel-body");
-  return !stack || !stack.active || stack.active === id;
+  const stack = findNode(root, "panel-body");
+  if (stack?.children?.some((c) => c.content?.mod === id)) {
+    const panel = findNode(root, "panel");
+    if (panel && panel.hidden) return false;
+    return !stack.active || stack.active === id;
+  }
+  const pane = ownPane(id);
+  if (!pane) return !panes().some((p) => p.mod === id);
+  return !panes().some((p) => p.tab === pane.tab && p.zoomed && p.pane !== pane.pane);
 }
 
 /** The scrollable body every panel uses. */

@@ -4,7 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Slider, SliderTrack, SliderIndicator, SliderThumb, SliderState } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, chip, section, loading, errorBox, body, foot, NARROW, panelShown, size } from "./ui.js";
+import { closeOwnPane, head, iconButton, chip, section, loading, errorBox, body, foot, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 5000;
 
@@ -155,7 +155,7 @@ export default class Audio extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("audio");
   }
 
   master(t, cx) {

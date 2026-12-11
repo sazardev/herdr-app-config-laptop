@@ -37,19 +37,14 @@ function mix(background, foreground, weight) {
   }).join("");
 }
 
-function shownPanel(panel, body) {
-  return panel && !panel.hidden ? body?.active ?? null : null;
-}
-
-function savedPanels() {
-  try {
-    const panels = JSON.parse(localStorage.getItem("panels") ?? "{}");
-    if (panels && typeof panels === "object" && !Array.isArray(panels)) return panels;
-  } catch {}
-  return {};
-}
-
 const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk", "top", "services", "updates", "clipboard", "notes", "ai-usage"];
+// Bar button id -> mod folder it opens as a pane (only where they differ).
+const PANEL_MODS = { git: "git-panel" };
+const panelMod = (id) => PANEL_MODS[id] ?? id;
+// A fresh mod pane splits 50/50; pull its border back to the width the old
+// right panel had, so panels open at their familiar size. The person can
+// drag it from there; the tab keeps their size.
+const PANE_WIDTH = 368;
 // Panel id -> the Settings > Look switch that shows or hides its bar button.
 const PANEL_OPTS = {
   files: "appbar_files",
@@ -99,32 +94,26 @@ export default class Tabs extends View {
     cx.notify();
   }
 
-  savePanel(space, value) {
-    const panels = savedPanels();
-    if (checking() || panels[space] === value) return;
-    localStorage.setItem("panels", JSON.stringify({ ...panels, [space]: value }));
-  }
-
-  showPanel(value, cx) {
-    const pending = { want: value };
-    this.pending = pending;
-    // The commands and a reset can both land before the next paint.
-    cx.timer.after(1000, cx => {
-      if (this.pending !== pending) return;
-      this.pending = null;
-      cx.notify();
-    });
-    if (value) {
-      run("layout.select", { stack: "panel-body", child: value });
-      run("layout.show", { id: "panel" });
-    } else {
-      run("layout.hide", { id: "panel" });
+  // Mods are panes now: the button opens the mod beside the focused pane,
+  // focuses it where the tab already has it open, or closes it when it is
+  // the focused pane. Panes belong to their tab, so nothing is remembered
+  // per space anymore.
+  togglePanel(id) {
+    const mod = panelMod(id);
+    const tab = spaces().find((p) => p.active)?.tabs.find((t) => t.active)?.id;
+    const open = panes().find((p) => p.tab === tab && p.mod === mod);
+    if (open) {
+      run(open.focused ? "pane.close" : "pane.focus", { pane: open.pane });
+      return;
     }
-  }
-
-  choosePanel(space, value, cx) {
-    if (space) this.savePanel(space.id, value);
-    this.showPanel(value, cx);
+    run("pane.split", { direction: "right", mod });
+    // The split focuses the new pane and the sheet is about half the tab
+    // row; resize left only when that leaves the pane far wider than usual.
+    const row = (this.rowWidth ?? 0) / (settings().zoom || 1);
+    const sidebar = findNode(layout(), SIDEBAR.id);
+    const sheet = row - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 268) - 16;
+    const extra = sheet / 2 - PANE_WIDTH;
+    if (row > 0 && extra > 60) run("pane.resize", { direction: "left", px: Math.round(Math.min(extra, 1200)) });
   }
 
   syncSidebar(sidebar) {
@@ -166,30 +155,6 @@ export default class Tabs extends View {
     s.steps++;
     s.last = now;
     run(e.delta.y > 0 ? "tab.prev" : "tab.next");
-  }
-
-  // The first space follows the saved layout clicks. Only a space switch
-  // restores a panel from the tab row's own store.
-  syncPanel(space, panel, body, enabled, cx) {
-    if (!space || !panel) return;
-    const now = shownPanel(panel, body);
-    const stored = savedPanels()[space.id];
-    if (space.id !== this.space) {
-      const switching = this.space !== undefined;
-      this.space = space.id;
-      this.pending = null;
-      const want = enabled.includes(stored) ? stored : null;
-      if (switching && want !== now) {
-        this.showPanel(want, cx);
-        return;
-      }
-    }
-    if (this.pending && this.pending.want !== now) return;
-    this.pending = null;
-    // Keep choices for panels available in a different composition.
-    if (now !== null || typeof stored !== "string" || enabled.includes(stored)) {
-      this.savePanel(space.id, now);
-    }
   }
 
   render(cx) {
@@ -288,15 +253,15 @@ export default class Tabs extends View {
         .when(c.active && !compact, el => el.child(foot("left").left(0)))
         .when(c.active && !compact, el => el.child(foot("right").right(0)));
     };
-    const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
-    this.syncPanel(space, panel, body, enabled, cx);
     const panelButton = (id, label, icon) => {
-      const on = panel && !panel.hidden && body?.active === id;
+      const open = allPanes.find((p) => p.tab === selected && p.mod === panelMod(id));
+      const on = Boolean(open);
       return h_flex().id(`panel-${id}`).h(28).px(9).gap(6).flex_none().items_center().rounded(7)
         .accessibility_label(label).when(!panelLabels, el => el.tooltip(label))
         .text_size(12.5).when(on, el => el.bg(t.selected)).text_color(on ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
-        .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
+        .when(open?.focused, el => el.text_color(t.accent))
+        .on_click(() => this.togglePanel(id)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
     };
     // The panel buttons fold away with a spring (native, no timer).
     const panelSlot = (el, on) => div().flex_none().overflow_hidden()

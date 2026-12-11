@@ -5,8 +5,31 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, panes, focused, exec, hc, readTextFile, watchFolder, theme, settings, run, window } from "herdr";
 
+// As a pane this copy belongs to its tab: shown when a git-panel pane is in
+// the shown tab and not zoomed over, and its repo anchor is a terminal pane
+// of that tab (its own pane has no folder). A pane copy is not told its
+// pane id, so identification is by mod + shown tab. Copies elsewhere (a
+// layout host) keep the focused pane's repo, as before.
+function shownTab() {
+  return spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id ?? null;
+}
+
+function shown() {
+  const tab = shownTab();
+  const pane = tab ? panes().find((p) => p.tab === tab && p.mod === "git-panel") : null;
+  if (!pane) return !panes().some((p) => p.mod === "git-panel");
+  return !panes().some((p) => p.tab === pane.tab && p.zoomed && p.pane !== pane.pane);
+}
+
 function location() {
   const space = spaces().find((s) => s.active), f = focused();
+  const tab = shownTab();
+  const mine = tab ? panes().find((p) => p.tab === tab && p.mod === "git-panel") : null;
+  if (mine) {
+    const anchor = panes().find((p) => p.tab === mine.tab && p.terminal)
+      ?? panes().find((p) => p.tab === mine.tab);
+    return { cwd: anchor?.cwd || space?.folder, on: space?.machine ?? null, terminal: anchor?.terminal ?? null };
+  }
   const pane = f?.pane ? panes().find((p) => p.pane === f.pane) : null;
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
   return { cwd: pane?.cwd || f?.cwd || space?.folder, on, terminal: f?.terminal ?? pane?.terminal ?? null };
@@ -86,8 +109,8 @@ export default class Git extends View {
     this.input.on("focus", (_e, cx) => { this.typing = true; cx.notify(); });
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
     this.refresh(cx);
-    cx.timer.every(5000, (cx) => this.refresh(cx));
-    cx.timer.every(PR_EVERY, (cx) => this.loadPrs(cx, true));
+    cx.timer.every(5000, (cx) => { if (shown()) this.refresh(cx); });
+    cx.timer.every(PR_EVERY, (cx) => { if (shown()) this.loadPrs(cx, true); });
   }
 
   reset() {
@@ -454,7 +477,11 @@ export default class Git extends View {
           .child(div().flex_1())
           .when(Boolean(this.loading || this.prLoading || this.busy), (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.dim).spin(900)))
           .child(this.iconBtn("git-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
-          .child(this.iconBtn("git-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide", t, () => run("layout.hide", { id: "panel" }))))
+          .child(this.iconBtn("git-close", svg("mods/workspace-chrome/x.svg").size(13), "Close pane", t, () => {
+            const tab = shownTab();
+            const pane = tab ? panes().find((p) => p.tab === tab && p.mod === "git-panel") : null;
+            if (pane) run("pane.close", { pane: pane.pane });
+          })))
         .when(Boolean(this.root), (e) => e
           .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).border_1().border_color(this.typing ? t.accent : t.input).bg(t.canvas)
             .cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(11.5).text_color(t.foreground)))

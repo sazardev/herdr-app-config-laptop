@@ -7,7 +7,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, theme, checking, window, run, closeOverlay, props, settings } from "herdr";
-import {
+import { closeOwnPane,
   head as kitHead, iconButton as kitIconButton, section, metric as kitMetric,
   dot as kitDot, chip, empty, loading, errorBox, body as kitBody, foot, searchField, matches, NARROW, panelShown, size,
 } from "./ui.js";
@@ -242,7 +242,7 @@ export default class DockerPro extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("docker-pro");
   }
 
   // ---- small pieces ---------------------------------------------------------

@@ -1,4 +1,1 @@
-{
-  "place": "none",
-  "title": "Repo health"
-}
+{ "place": "none", "title": "Repo health", "focusable": true }

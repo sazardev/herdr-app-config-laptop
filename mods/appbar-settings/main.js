@@ -1,12 +1,12 @@
 // App bar & look options: real radio groups for what the tab bar shows, plus
-// pane gaps, theme and panel width. It reads and writes the same layout
+// pane gaps and theme. It reads and writes the same layout
 // options as Settings > Look (settings.json -> layouts.omarchy.*), so both
 // stay in sync. Opened by right-clicking the fold chevron in the app bar, or
 // from the command palette.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { appHome, readTextFile, writeTextFile, theme, props, closeOverlay, checking, run, layout, themes } from "herdr";
+import { appHome, readTextFile, writeTextFile, theme, props, closeOverlay, checking, run, themes } from "herdr";
 
 const PATH = `${appHome()}/settings.json`;
 
@@ -38,12 +38,6 @@ const THEME_CHOICES = [
   ["omarchy", "Omarchy Light"],
   ["atom-one-dark", "Atom"],
   ["win98", "Win98"],
-];
-
-const WIDTH_CHOICES = [
-  [320, "Narrow"],
-  [368, "Default"],
-  [480, "Wide"],
 ];
 
 export default class AppbarSettings extends View {
@@ -87,17 +81,6 @@ export default class AppbarSettings extends View {
     if (this.themeName) return this.themeName;
     const t = theme();
     return themes().find((x) => x.colors?.background === t.background && x.colors?.accent === t.accent)?.name ?? null;
-  }
-
-  panelWidth() {
-    if (this.panelPx) return this.panelPx;
-    const find = (node) => {
-      if (!node || typeof node !== "object") return null;
-      if (node.id === "panel") return node;
-      for (const c of node.children ?? []) { const hit = find(c); if (hit) return hit; }
-      return null;
-    };
-    return find(layout())?.size?.px ?? 368;
   }
 
   // Top-level settings (zoom, sounds): same read-modify-write discipline.
@@ -189,18 +172,6 @@ export default class AppbarSettings extends View {
       })));
   }
 
-  widthRow(t, cx) {
-    const current = this.panelWidth();
-    const nearest = WIDTH_CHOICES.reduce((best, [px]) => Math.abs(px - current) < Math.abs(best - current) ? px : best, WIDTH_CHOICES[0][0]);
-    return h_flex().h(22).gap(6).items_center()
-      .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.muted).child("Panel width"))
-      .children(WIDTH_CHOICES.map(([px, label]) => this.chip(t, `panel-width-${px}`, label, nearest === px, (_e, c) => {
-        this.panelPx = px;
-        run("layout.resize", { id: "panel", px });
-        c.notify();
-      })));
-  }
-
   zoomRow(t, cx) {
     const zooms = [0.9, 1, 1.1, 1.25];
     const current = Number(this.cfg?.zoom ?? 1) || 1;
@@ -241,7 +212,6 @@ export default class AppbarSettings extends View {
         .child(this.heading(t, "Look"))
         .child(this.choiceRow(t, "pane_gaps", "Pane gaps", [["off", "Off"], ["4", "4"], ["8", "8"], ["12", "12"]], cx))
         .child(this.themeRow(t, cx))
-        .child(this.widthRow(t, cx))
         .child(this.zoomRow(t, cx))
         .child(this.soundsRow(t, cx))
       : v_flex().px(2).py(6).text_size(11.5).text_color(t.dim).child("Reading settings…");

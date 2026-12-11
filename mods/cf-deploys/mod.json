@@ -1,4 +1,1 @@
-{
-  "place": "none",
-  "title": "Cloudflare deploys"
-}
+{ "place": "none", "title": "Cloudflare deploys", "focusable": true }

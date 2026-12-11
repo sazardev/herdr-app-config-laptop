@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
 import { exec, home, theme, checking, window, run, spaces, pickFolder, closeOverlay, props, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
+import { closeOwnPane, head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, NARROW, panelShown, size } from "./ui.js";
 
 const POLL = 60000;
 
@@ -120,7 +120,7 @@ export default class RepoHealth extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("repo-health");
   }
 
   // Right-click a repo to copy its path; the footer says so for a moment.

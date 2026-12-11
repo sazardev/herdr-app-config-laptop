@@ -40,21 +40,21 @@ The Cloudflare and Cloudflare deploys mods share this file.
 ## Adding a new panel mod
 
 1. Create `mods/<name>/` with `mod.json`
-   (`{ "place": "none", "title": "…" }`), `main.js`, `ui.js` (copy from any
-   sibling), and an `icon.svg` (24×24, `stroke="currentColor"`, no fill).
+   (`{ "place": "none", "title": "…", "focusable": true }`), `main.js`,
+   `ui.js` (copy from any sibling), and an `icon.svg` (24×24,
+   `stroke="currentColor"`, no fill). `place: "none"` keeps Herdr from
+   docking a copy into the layout: mods open as panes now (ADR-0010).
 2. Write the view following `docs/design/design-system.md`.
 3. `herdr-app check mods/<name>` until it passes.
-4. Add a block to the `panel-body` stack in `layouts/omarchy.json`:
-
-   ```json
-   { "id": "<name>", "type": "block", "content": { "mod": "<name>" } }
-   ```
-
-5. Add the panel to `mods/icon-tabs/main.js`: the id in `PLUGIN_IDS`, in the
-   `iconWidths` array, and a `.when(... panelButton(...))` line with its icon.
-6. The first time Herdr sees the new folder it **docks a copy as a root
-   column** of the layout. Remove that extra `children[]` entry from
-   `layouts/omarchy.json` (keep only `sidebar` and `work`).
+4. Add the toggle button to `mods/icon-tabs/main.js`: the id in
+   `PLUGIN_IDS`, an entry in `PANEL_OPTS`, and a
+   `.when(... panelButton(...))` line with its icon. For a Settings >
+   Look switch, also declare an `appbar_<name>` option in
+   `layouts/omarchy.json` (copy a sibling) and list it in
+   `mods/appbar-settings/main.js`.
+5. Add the palette entry to `PANELS` in `mods/palette-pro/main.js`.
+6. No layout block: the button and the palette open the mod with
+   `pane.split {direction: "right", mod}` and focus/close it afterwards.
 7. Verify at runtime (below), then commit.
 
 ## Verifying a mod at runtime
@@ -66,12 +66,9 @@ last version that worked" with a one-line reason.
 Recipe (used throughout this repo's development):
 
 ```sh
-herdr-app do layout.select --stack panel-body --child <name>
-herdr-app do layout.show --id panel
+herdr-app do pane.split --direction right --mod <name>
 herdr-app shot /tmp/x.png
-# crop the panel (right edge) and read it:
-magick /tmp/x.png -crop <panelW>x<height>+<x>+0 +repage /tmp/x-right.png
-tesseract /tmp/x-right.png stdout
+herdr-app do pane.close   # the split focused the new pane
 herdr-app status   # errors must be []
 ```
 

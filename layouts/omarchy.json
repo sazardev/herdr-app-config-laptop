@@ -52,19 +52,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         },
         "8": {
@@ -90,19 +77,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         },
         "12": {
@@ -128,19 +102,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         }
       }
@@ -691,182 +652,18 @@
                       "focus_lone": false,
                       "veil": 0.15000000596046448,
                       "gap": 1,
-                      "lone": true
+                      "lone": true,
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      }
                     }
                   },
                   "background": "background"
-                },
-                {
-                  "id": "panel",
-                  "type": "column",
-                  "children": [
-                    {
-                      "id": "panel-body",
-                      "type": "stack",
-                      "children": [
-                        {
-                          "id": "files",
-                          "type": "block",
-                          "content": {
-                            "mod": "files",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        },
-                        {
-                          "id": "changes",
-                          "type": "block",
-                          "content": {
-                            "mod": "changes",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        },
-                        {
-                          "id": "git",
-                          "type": "block",
-                          "content": {
-                            "mod": "git-panel"
-                          }
-                        },
-                        {
-                          "id": "github",
-                          "type": "block",
-                          "content": {
-                            "mod": "github"
-                          }
-                        },
-                        {
-                          "id": "vitals",
-                          "type": "block",
-                          "content": {
-                            "mod": "vitals"
-                          }
-                        },
-                        {
-                          "id": "docker",
-                          "type": "block",
-                          "content": {
-                            "mod": "docker",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        },
-                        {
-                          "id": "cloudflare",
-                          "type": "block",
-                          "content": {
-                            "mod": "cloudflare"
-                          }
-                        },
-                        {
-                          "id": "ports",
-                          "type": "block",
-                          "content": {
-                            "mod": "ports"
-                          }
-                        },
-                        {
-                          "id": "repo-health",
-                          "type": "block",
-                          "content": {
-                            "mod": "repo-health"
-                          }
-                        },
-                        {
-                          "id": "cf-deploys",
-                          "type": "block",
-                          "content": {
-                            "mod": "cf-deploys"
-                          }
-                        },
-                        {
-                          "id": "docker-pro",
-                          "type": "block",
-                          "content": {
-                            "mod": "docker-pro"
-                          }
-                        },
-                        {
-                          "id": "audio",
-                          "type": "block",
-                          "content": {
-                            "mod": "audio"
-                          }
-                        },
-                        {
-                          "id": "tailscale",
-                          "type": "block",
-                          "content": {
-                            "mod": "tailscale"
-                          }
-                        },
-                        {
-                          "id": "disk",
-                          "type": "block",
-                          "content": {
-                            "mod": "disk"
-                          }
-                        },
-                        {
-                          "id": "top",
-                          "type": "block",
-                          "content": {
-                            "mod": "top"
-                          }
-                        },
-                        {
-                          "id": "services",
-                          "type": "block",
-                          "content": {
-                            "mod": "services"
-                          }
-                        },
-                        {
-                          "id": "updates",
-                          "type": "block",
-                          "content": {
-                            "mod": "updates"
-                          }
-                        },
-                        {
-                          "id": "clipboard",
-                          "type": "block",
-                          "content": {
-                            "mod": "clipboard"
-                          }
-                        },
-                        {
-                          "id": "notes",
-                          "type": "block",
-                          "content": {
-                            "mod": "notes"
-                          }
-                        },
-                        {
-                          "id": "ai-usage",
-                          "type": "block",
-                          "content": {
-                            "mod": "ai-usage"
-                          }
-                        }
-                      ],
-                      "active": "docker"
-                    }
-                  ],
-                  "size": {
-                    "px": 368
-                  },
-                  "min": 280,
-                  "max": 900,
-                  "hidden": true,
-                  "padding": [
-                    1,
-                    0
-                  ]
                 }
               ],
               "background": "background",

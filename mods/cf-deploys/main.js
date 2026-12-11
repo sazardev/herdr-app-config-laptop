@@ -5,8 +5,8 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
-import { appHome, readTextFile, theme, checking, window, run, closeOverlay, props, exec, settings } from "herdr";
-import { head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, dot, tag, NARROW, panelShown, size } from "./ui.js";
+import { appHome, readTextFile, theme, checking, window, run, closeOverlay, props, exec, settings, panes, focused } from "herdr";
+import { closeOwnPane, head, iconButton, empty, loading, errorBox, body, foot, searchField, matches, dot, tag, NARROW, panelShown, size } from "./ui.js";
 
 const CONFIG_PATH = `${appHome()}/cloudflare.json`;
 const API = "https://api.cloudflare.com/client/v4";
@@ -123,7 +123,7 @@ export default class CloudflareDeploys extends View {
   hide() {
     const overlay = props()?.overlay;
     if (overlay) closeOverlay(overlay);
-    else run("layout.hide", { id: "panel" });
+    else closeOwnPane("cf-deploys");
   }
 
   // Right-click a deploy to copy its name; the footer says so for a moment.
@@ -160,10 +160,15 @@ export default class CloudflareDeploys extends View {
     const list = body("cfd-body").gap(1);
     if (!this.cfg?.api_token && !this.loading) {
       list
-        .child(empty(t, "Connect Cloudflare first: its panel sets up the token."))
+        .child(empty(t, "Connect Cloudflare first: the Cloudflare pane sets up the token."))
         .child(h_flex().id("cfd-open-cf").h(24).mx(8).px(8).flex_none().items_center().rounded(6).bg(t.hover)
           .text_size(size.second).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.selected).text_color(t.foreground))
-          .on_click(() => { run("layout.select", { stack: "panel-body", child: "cloudflare" }); run("layout.show", { id: "panel" }); })
+          .on_click(() => {
+            const tab = focused()?.tab;
+            const open = panes().find((p) => p.tab === tab && p.mod === "cloudflare");
+            if (open) run("pane.focus", { pane: open.pane });
+            else run("pane.split", { direction: "right", mod: "cloudflare" });
+          })
           .child("Open Cloudflare"));
     } else if (this.error && !this.deploys) {
       list.child(errorBox(t, "Cloudflare didn't answer", this.error,

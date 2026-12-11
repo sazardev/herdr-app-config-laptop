@@ -3,9 +3,8 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, checking, run, machines } from "herdr";
-import { head, iconButton, section, metric, bar, tone, dot, body, foot, errorBox, panelShown, size } from "./ui.js";
+import { closeOwnPane, head, iconButton, section, metric, bar, tone, dot, body, foot, errorBox, panelShown, size } from "./ui.js";
 
-const PANEL = "panel";
 const SAMPLE_MS = 2000;
 const HISTORY = 30;
 const SCRIPT = `printf '@host\\n'; hostname
@@ -174,7 +173,7 @@ export default class Vitals extends View {
         aside: s?.host ?? "",
         buttons: [
           iconButton(t, "vitals-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.sample(cx), this.busy),
-          iconButton(t, "vitals-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide panel", () => run("layout.hide", { id: PANEL })),
+          iconButton(t, "vitals-close", svg("mods/workspace-chrome/x.svg").size(13), "Close pane", () => closeOwnPane("vitals")),
         ],
       }))
       .child(body("vitals-body").child(v_flex().px(8).gap(12).children([
