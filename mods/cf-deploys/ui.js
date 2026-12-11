@@ -93,7 +93,7 @@ export function metric(t, label, value, color) {
 export function bar(t, pct, color) {
   return div().flex_1().min_w(20).h(4).rounded(2).bg("#00000000").overflow_hidden()
     .child(div().h_full().w(`${Math.max(0, Math.min(100, pct))}%`).rounded(2).bg(color ?? t.accent)
-      .transition("width", { duration: 260, easing: "ease-out" }));
+      .spring("width", { response: 220, damping: 1 }));
 }
 
 /** green under warn, amber under danger, red above: the same thresholds everywhere. */

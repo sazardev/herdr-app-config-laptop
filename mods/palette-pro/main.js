@@ -432,6 +432,7 @@ export default class Palette extends View {
     const place = (el, start, end) =>
       fixed
         ? el.absolute().left(0).right(0).top(start - this.scroll).bottom(LIST_H - (end - this.scroll))
+          .spring("top", { response: 170, damping: 1 })
         : el.flex_none().h(end - start);
     const visible = (start, end) => !fixed || (end > this.scroll && start < this.scroll + LIST_H);
     const list = [];

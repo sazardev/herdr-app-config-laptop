@@ -271,8 +271,8 @@ export default class DockerPro extends View {
         const v = h[i - (12 - h.length)];
         return div().flex_1().min_w(1).rounded(1)
           .h(v === undefined ? 1 : Math.max(1, Math.round((Math.min(100, v) / 100) * 10)))
-          .bg(v === undefined ? t.border : v >= 80 ? t.ansi1 : v >= 40 ? t.ansi3 : t.accent)
-          .transition("height", { duration: 180, easing: "ease-out" });
+          .bg(v === undefined ? t.hover : v >= 80 ? t.ansi1 : v >= 40 ? t.ansi3 : t.accent)
+          .spring("height", { response: 180, damping: 1 });
       }),
     );
   }
@@ -430,6 +430,7 @@ export default class DockerPro extends View {
     const image = c.Image ?? "";
     const right = running ? c.RunningFor : (c.Status ?? c.State ?? "");
     return v_flex().id(`dp-c-${c.ID}`).flex_none().px(8).py(2).rounded(7)
+      .spring("height", { response: 210, damping: 1 })
       .when(!expanded, (el) => el.hover((s) => s.bg(t.hover)))
       .when(expanded, (el) => el.bg(t.surface))
       .cursor_pointer().on_click((_e, cx) => this.toggle(c, cx))

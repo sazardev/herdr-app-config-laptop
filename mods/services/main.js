@@ -113,7 +113,8 @@ export default class Services extends View {
 
   row(t, u, failed, cx) {
     const open = this.selected === u.unit;
-    return v_flex().flex_none()
+    return v_flex().id(`svc-row-${u.unit}`).flex_none()
+      .spring("height", { response: 210, damping: 1 })
       .child(h_flex().id(`svc-${u.unit}`).h(28).flex_none().px(8).gap(8).items_center().rounded(7)
         .when(open, (el) => el.bg(t.selected))
         .hover((s) => s.bg(t.hover)).cursor_pointer()

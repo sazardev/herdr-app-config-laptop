@@ -156,7 +156,8 @@ export default class Vitals extends View {
         const v = this.cpuHistory[i - (HISTORY - this.cpuHistory.length)];
         return div().flex_1().min_w(1).rounded(1)
           .h(v === undefined ? 2 : Math.max(2, Math.round((clamp(v) / 100) * 20)))
-          .bg(v === undefined ? t.border : tone(t, v));
+          .spring("height", { response: 180, damping: 1 })
+          .bg(v === undefined ? t.hover : tone(t, v));
       }),
     );
 

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Motion pass to display-rate fluidity: shared bars and both sparklines
+  ride native springs (width/height, critically damped) instead of timed
+  transitions, expandable rows in Services and Docker Pro spring their
+  height instead of popping, the palette list glides with a spring on
+  its rows' top when scrolling, and the app-bar button fold springs
+  opacity as well as width. Animations stay native (no timers): loops
+  and spins run only while drawn.
 - Flat pass: every border, focus ring, shadow and gradient is gone from
   the Omarchy layout and the personal mods (pane frame, GitHub chips and
   buttons, segmented controls, palette input, bar tracks). Shipped

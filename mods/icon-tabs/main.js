@@ -265,8 +265,8 @@ export default class Tabs extends View {
     };
     // The panel buttons fold away with a spring (native, no timer).
     const panelSlot = (el, on) => div().flex_none().overflow_hidden()
-      .spring("width", { response: 240, damping: 1 })
-      .transition("opacity", { duration: 140, easing: "ease-out" })
+      .spring("width", { response: 200, damping: 1 })
+      .spring("opacity", { response: 170, damping: 1 })
       .w(on ? 32 : 0)
       .opacity(on ? 1 : 0)
       .child(el);
