@@ -3,8 +3,10 @@ import { v_flex, h_flex } from "gpui-base";
 import { exec } from "herdr";
 
 // GitHub's Primer colors (fg tokens), dark and light, so states read as GitHub's in any Herdr theme.
-const DARK = { open: "#3fb950", done: "#a371f7", closed: "#f85149", neutral: "#9198a1", attention: "#d29922", link: "#4493f8", nav: "#fd8c73", button: "#238636", buttonHover: "#29903b" };
-const LIGHT = { open: "#1a7f37", done: "#8250df", closed: "#cf222e", neutral: "#59636e", attention: "#9a6700", link: "#0969da", nav: "#fd8c73", button: "#1f883d", buttonHover: "#1c8139" };
+// The primary button is the exception on dark: warm amber (the Omarchy accent family) with dark
+// text, so the main action matches the chrome instead of shouting GitHub green at it.
+const DARK = { open: "#3fb950", done: "#a371f7", closed: "#f85149", neutral: "#9198a1", attention: "#d29922", link: "#4493f8", nav: "#fd8c73", button: "#e8c35a", buttonHover: "#f2d47e", buttonText: "#0e1009" };
+const LIGHT = { open: "#1a7f37", done: "#8250df", closed: "#cf222e", neutral: "#59636e", attention: "#9a6700", link: "#0969da", nav: "#fd8c73", button: "#1f883d", buttonHover: "#1c8139", buttonText: "#ffffff" };
 export function primer(t) {
   const hex = (t.background ?? "#000000").replace("#", "");
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -93,17 +95,17 @@ export function under(width, gap = 4) {
   return pressed ? { x: Math.max(4, pressed.x + pressed.width - width), y: pressed.y + pressed.height + gap } : "pointer";
 }
 
-// Primer buttons: default (bordered), primary (green), invisible (no border).
+// Primer buttons: default (bordered), primary (solid palette button), invisible (no border).
 export function button(id, label, t, onClick, { primary = false, invisible = false, enabled = true, icon: name = null, tint = null, small = false, tooltip = null } = {}) {
   const p = primer(t), solid = primary && enabled, h = small ? 26 : 30;
   return h_flex().id(id).h(h).px(label === "" ? (small ? 6 : 8) : (small ? 8 : 12)).gap(6).flex_none().items_center().justify_center().rounded(6)
     .text_size(small ? 12 : 13).font_medium()
     .bg(solid ? p.button : invisible ? "#00000000" : t.raised).border_1().border_color(solid ? p.button : invisible ? "#00000000" : t.border)
-    .text_color(solid ? "#ffffff" : enabled ? (invisible ? t.muted : t.foreground) : t.dim)
+    .text_color(solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim)
     .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.bounds) pressed = e.bounds; })
-    .when(enabled, (e) => e.cursor_pointer().hover((s) => s.bg(solid ? p.buttonHover : t.hover).text_color(solid ? "#ffffff" : t.foreground)).on_click(onClick))
+    .when(enabled, (e) => e.cursor_pointer().hover((s) => s.bg(solid ? p.buttonHover : t.hover).text_color(solid ? p.buttonText : t.foreground)).on_click(onClick))
     .when(Boolean(tooltip), (e) => e.tooltip(tooltip))
-    .when(Boolean(name), (e) => e.child(name === "spin" ? spinner(14, t.muted) : glyph(name, 14, tint ?? (solid ? "#ffffff" : enabled ? (invisible ? t.muted : t.foreground) : t.dim))))
+    .when(Boolean(name), (e) => e.child(name === "spin" ? spinner(14, t.muted) : glyph(name, 14, tint ?? (solid ? p.buttonText : enabled ? (invisible ? t.muted : t.foreground) : t.dim))))
     .when(label !== "", (e) => e.child(label));
 }
 

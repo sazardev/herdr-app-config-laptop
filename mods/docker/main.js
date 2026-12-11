@@ -31,10 +31,18 @@ export default class Docker extends View {
     cx.timer.every(3000, (cx) => { if (this.selected && this.tab === "containers") this.refreshLogs(cx); });
   }
 
+  shortError(e) {
+    // One line, capped: herdr's exec errors can embed the whole command output.
+    const line = String(e?.message || e).split("\n")[0].trim();
+    return line.length > 180 ? `${line.slice(0, 180)}…` : line;
+  }
+
   async runDocker(args) {
     try {
-      const r = await exec("docker", args);
-      if (r.exit_code !== 0) throw new Error(r.stderr || r.stdout || "docker command failed");
+      // Via sh -c like docker-pro: direct exec("docker", …) fails in the app sandbox.
+      const quote = (a) => `'${String(a).replace(/'/g, `'\\''`)}'`;
+      const r = await exec("sh", ["-c", ["docker", ...args].map(quote).join(" ")], { timeout: 30000 });
+      if (r.code !== 0) throw new Error(r.stderr || r.stdout || "docker command failed");
       this.dockerAvailable = true;
       return r.stdout;
     } catch (e) {
@@ -47,9 +55,9 @@ export default class Docker extends View {
       } else if (msg.includes("cannot connect") || msg.includes("daemon running") || msg.includes("connection refused") || msg.includes("no such file")) {
         this.dockerError = "Docker daemon not running. Start it with: sudo systemctl start docker";
       } else {
-        this.dockerError = String(e?.message || e);
+        this.dockerError = "Docker command failed.";
       }
-      this._rawError = String(e?.message || e);
+      this._rawError = this.shortError(e);
       throw e;
     }
   }
@@ -66,7 +74,8 @@ export default class Docker extends View {
       this.dockerAvailable = true;
       try {
         if (this.tab === "containers") {
-          const out = await this.runDocker(["ps", "-a", "--format", "{{json .}}"]);
+          // Slim fields only: {{json .}} embeds the full Labels map (compose dumps its whole config there).
+          const out = await this.runDocker(["ps", "-a", "--format", '{{printf "{\\"ID\\":%q,\\"Names\\":%q,\\"Image\\":%q,\\"State\\":%q,\\"Status\\":%q,\\"CreatedAt\\":%q}" .ID .Names .Image .State .Status .CreatedAt}}']);
           this.containers = this.parseLines(out);
           // fetch stats for running containers
           try {
@@ -126,7 +135,7 @@ export default class Docker extends View {
         await this.runDocker(args);
         this.error = null;
       } catch (e) {
-        this.error = String(e?.message || e);
+        this.error = this.shortError(e);
       }
       this.busy = null;
       await this.refresh(cx);
@@ -167,19 +176,19 @@ export default class Docker extends View {
     const t = this.t();
     if (this.dockerAvailable === null) {
       return v_flex().size_full().items_center().justify_center().gap(8).p(16)
-        .child(div().text_size(13).text_color(t.foreground).child("Docker"))
-        .child(div().text_size(12).text_color(t.dim).child("Checking Docker..."));
+        .child(div().text_size(12.5).text_color(t.foreground).child("Docker"))
+        .child(div().text_size(11.5).text_color(t.dim).child("Checking Docker..."));
     }
     if (!this.dockerAvailable) {
       return v_flex().size_full().items_center().justify_center().gap(8).p(16)
-        .child(div().text_size(13).text_color(t.foreground).child("Docker"))
-        .child(div().text_size(12).text_color(t.blocked).text_center().child(this.dockerError || "Docker not available"))
-        .child(div().text_size(10).text_color(t.dim).text_center().child("Error: " + (this._rawError || "")))
+        .child(div().text_size(12.5).text_color(t.foreground).child("Docker"))
+        .child(div().text_size(11.5).text_color(t.blocked).text_center().child(this.dockerError || "Docker not available"))
+        .child(div().text_size(10.5).text_color(t.dim).text_center().child("Error: " + (this._rawError || "")))
         .child(div().text_size(11).text_color(t.dim).text_center().child("Run: sudo usermod -aG docker $USER  (then restart)"))
-        .child(div().id("docker-retry").px(12).py(6).rounded(6).bg(t.raised).text_size(12).text_color(t.foreground).cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, c) => { this.dockerAvailable = true; this.dockerError = null; this.refresh(c); c.notify(); }).child("Retry"));
+        .child(div().id("docker-retry").px(12).py(6).rounded(6).bg(t.raised).text_size(11.5).text_color(t.foreground).cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, c) => { this.dockerAvailable = true; this.dockerError = null; this.refresh(c); c.notify(); }).child("Retry"));
     }
 
-    return v_flex().size_full().min_h(0).text_size(13)
+    return v_flex().size_full().min_h(0).text_size(12.5)
       .child(this.header(t, cx))
       .when(this.error, (el) => el.child(div().px(12).py(6).text_size(11).text_color(t.blocked).child(this.error)))
       .child(v_flex().flex_1().min_h(0).overflow_y_scrollbar().mode("hover")
@@ -189,17 +198,17 @@ export default class Docker extends View {
   header(t, cx) {
     const tabs = ["containers", "images", "volumes", "networks", "system"];
     const labels = { containers: "Containers", images: "Images", volumes: "Volumes", networks: "Networks", system: "System" };
-    return h_flex().flex_none().h(40).px(8).gap(2).items_center().border_b(0).bg(t.chrome)
-      .children(tabs.map((tb) => div().id(`docker-tab-${tb}`).px(8).py(4).rounded(5).text_size(11).font_semibold()
+    return h_flex().flex_none().h(36).px(8).gap(2).items_center()
+      .children(tabs.map((tb) => div().id(`docker-tab-${tb}`).h(20).px(6).flex().items_center().rounded(4).text_size(10.5).font_medium()
         .cursor_pointer().text_color(this.tab === tb ? t.foreground : t.muted)
         .bg(this.tab === tb ? t.selected : "#00000000")
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, c) => this.setTab(tb, c))
         .child(labels[tb])))
       .child(div().flex_1())
-      .child(div().id("docker-refresh").size(22).flex().items_center().justify_center().rounded(5).cursor_pointer().text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .child(div().id("docker-refresh").size(24).flex().items_center().justify_center().rounded(6).cursor_pointer().text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, c) => this.refresh(c))
-        .child(svg("mods/workspace-chrome/refresh.svg").size(13)));
+        .child(svg("mods/github/icons/refresh.svg").size(13)));
   }
 
   body(t, cx) {
@@ -227,7 +236,7 @@ export default class Docker extends View {
     const rows = [];
     // filter pills
     rows.push(h_flex().flex_none().px(8).py(6).gap(4)
-      .children(filters.map((f) => div().id(`docker-filter-${f}`).px(8).py(3).rounded(5).text_size(10.5).font_semibold().cursor_pointer()
+      .children(filters.map((f) => div().id(`docker-filter-${f}`).h(20).px(6).flex().items_center().rounded(4).text_size(10.5).font_medium().cursor_pointer()
         .text_color(this.filter === f ? t.foreground : t.muted)
         .bg(this.filter === f ? t.selected : "#00000000")
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -244,19 +253,19 @@ export default class Docker extends View {
           .hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => this.selectContainer(name, cx))
           .child(div().size(8).rounded(4).flex_none().bg(statusColor))
-          .child(div().flex_1().min_w(0).truncate().font_medium().text_color(t.foreground).child(name))
-          .child(div().flex_none().text_size(10.5).text_color(t.dim).truncate().max_w(120).child(c.Image || ""))
-          .when(running && c._stats, (el) => el.child(div().flex_none().text_size(10).text_color(t.muted).child(`${c._stats.CPUPerc || ""} ${c._stats.MemUsage || ""}`.trim())))
+          .child(div().flex_1().min_w(0).truncate().font_medium().text_color(t.foreground).tooltip(name).child(name))
+          .when(!(running && c._stats), (el) => el.child(div().flex_none().text_size(10.5).text_color(t.dim).truncate().max_w(80).tooltip(c.Image || "").child(c.Image || "")))
+          .when(running && c._stats, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.muted).child(`${c._stats.CPUPerc || ""} · ${(c._stats.MemUsage || "").split("/")[0].trim()}`.trim())))
                      .child(h_flex().flex_none().gap(2)
             .when(!running, (el) => el.child(this.actBtn("start", svg("mods/docker/icons/play.svg").size(12), "Start", t.ansi2, t, (cx) => this.doAction(cx, "Start", name, ["start", name]))))
             .when(running, (el) => el.child(this.actBtn("stop", svg("mods/docker/icons/stop.svg").size(12), "Stop", t.blocked, t, (cx) => this.doAction(cx, "Stop", name, ["stop", name]))))
-            .child(this.actBtn("restart", svg("mods/workspace-chrome/refresh.svg").size(12), "Restart", t.muted, t, (cx) => this.doAction(cx, "Restart", name, ["restart", name]))))
+            .child(this.actBtn("restart", svg("mods/github/icons/refresh.svg").size(12), "Restart", t.muted, t, (cx) => this.doAction(cx, "Restart", name, ["restart", name]))))
            )
 .when(this.selected === name, (el) => el.child(this.containerDetail(t, cx, c))));
     }
 
     if (filtered.length === 0) {
-      rows.push(div().px(12).py(16).text_size(12).text_color(t.dim).child(this.containers.length === 0 ? "No containers found." : "No containers match filter."));
+      rows.push(div().px(8).py(4).text_size(11.5).text_color(t.dim).child(this.containers.length === 0 ? "No containers found." : "No containers match filter."));
     }
 
     return rows;
@@ -271,7 +280,7 @@ export default class Docker extends View {
     const detailRows = [];
     // sub-tabs
     detailRows.push(h_flex().flex_none().px(8).py(4).gap(2)
-      .children(tabs.map((tb) => div().id(`docker-detail-${tb}`).px(6).py(2).rounded(4).text_size(10).font_semibold().cursor_pointer()
+      .children(tabs.map((tb) => div().id(`docker-detail-${tb}`).px(6).py(2).rounded(4).text_size(10.5).font_semibold().cursor_pointer()
         .text_color(this.detailTab === tb ? t.foreground : t.muted)
         .bg(this.detailTab === tb ? t.selected : "#00000000")
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -280,24 +289,24 @@ export default class Docker extends View {
 
     if (this.detailTab === "logs") {
       detailRows.push(h_flex().flex_none().px(8).py(2).gap(4).items_center()
-        .child(div().text_size(10).text_color(t.muted).child("Tail:"))
-        .children([100, 200, 500].map((n) => div().id(`docker-tail-${n}`).px(4).py(1).rounded(3).text_size(9.5).cursor_pointer()
+        .child(div().text_size(10.5).text_color(t.muted).child("Tail:"))
+        .children([100, 200, 500].map((n) => div().id(`docker-tail-${n}`).px(4).py(1).rounded(3).text_size(10).cursor_pointer()
           .text_color(this.logsTail === n ? t.foreground : t.muted)
           .bg(this.logsTail === n ? t.selected : "#00000000")
           .hover((s) => s.bg(t.hover))
           .on_click((_e, cc) => { this.logsTail = n; this.refreshLogs(cc); cc.notify(); })
           .child(String(n))))
         .child(div().flex_1())
-        .child(div().id("docker-wrap").px(6).py(2).rounded(4).text_size(10).cursor_pointer()
+        .child(div().id("docker-wrap").px(6).py(2).rounded(4).text_size(10.5).cursor_pointer()
           .text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cc) => { this.logsWrap = !this.logsWrap; cc.notify(); })
           .child(this.logsWrap ? "Wrap: on" : "Wrap: off"))
-        .child(div().id("docker-logs-clear").px(6).py(2).rounded(4).text_size(10).cursor_pointer().text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
+        .child(div().id("docker-logs-clear").px(6).py(2).rounded(4).text_size(10.5).cursor_pointer().text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cc) => { this.logs = []; cc.notify(); }).child("Clear")));
       const logStyle = this.logsWrap ? "pre-wrap" : "pre";
       detailRows.push(v_flex().flex_none().px(8).py(4).gap(1).bg(t.canvas).rounded(6).max_h(300).overflow_y_scrollbar().mode("hover")
         .children((this.logs.length ? this.logs : ["(no logs)"]).map((line, i) =>
-          div().id(`log-${i}`).text_size(10).text_color(t.foreground).font_family("monospace")
+          div().id(`log-${i}`).text_size(10.5).text_color(t.foreground).font_family("monospace")
             .when(this.logsWrap, (el) => el.whitespace_normal())
             .when(!this.logsWrap, (el) => el.whitespace_nowrap())
             .child(line || " "))));
@@ -311,8 +320,8 @@ export default class Docker extends View {
           const key = idx >= 0 ? env.slice(0, idx) : env;
           const val = idx >= 0 ? env.slice(idx + 1) : "";
           detailRows.push(h_flex().flex_none().px(8).py(2).gap(6).items_start()
-            .child(div().flex_none().text_size(10).font_semibold().text_color(t.accent).child(key))
-            .child(div().flex_1().min_w(0).text_size(10).text_color(t.foreground).child(val)));
+            .child(div().flex_none().text_size(10.5).font_semibold().text_color(t.accent).child(key))
+            .child(div().flex_1().min_w(0).text_size(10.5).text_color(t.foreground).child(val)));
         }
       }
     } else if (this.detailTab === "config") {
@@ -333,17 +342,17 @@ export default class Docker extends View {
       for (const [k, v] of entries) {
         if (v === undefined || v === null || v === "") continue;
         detailRows.push(h_flex().flex_none().px(8).py(2).gap(6)
-          .child(div().flex_none().w(100).text_size(10).text_color(t.muted).child(k))
-          .child(div().flex_1().min_w(0).text_size(10).text_color(t.foreground).child(String(v))));
+          .child(div().flex_none().w(100).text_size(10.5).text_color(t.muted).child(k))
+          .child(div().flex_1().min_w(0).text_size(10.5).text_color(t.foreground).child(String(v))));
       }
       // labels
       const labels = this.detail?.Config?.Labels || {};
       if (Object.keys(labels).length) {
-        detailRows.push(div().px(8).py(4).text_size(10).font_semibold().text_color(t.muted).child("Labels"));
+        detailRows.push(div().px(8).py(4).text_size(10.5).font_semibold().text_color(t.muted).child("Labels"));
         for (const [k, v] of Object.entries(labels)) {
           detailRows.push(h_flex().flex_none().px(8).py(1).gap(6)
-            .child(div().flex_none().text_size(9.5).text_color(t.accent).child(k))
-            .child(div().flex_1().min_w(0).text_size(9.5).text_color(t.foreground).child(v)));
+            .child(div().flex_none().text_size(10).text_color(t.accent).child(k))
+            .child(div().flex_1().min_w(0).text_size(10).text_color(t.foreground).child(v)));
         }
       }
     } else if (this.detailTab === "mounts") {
@@ -354,40 +363,40 @@ export default class Docker extends View {
         for (const m of mounts) {
           detailRows.push(v_flex().flex_none().px(8).py(4).gap(2).border_b(0)
             .child(h_flex().gap(6).items_center()
-              .child(div().text_size(10).font_semibold().text_color(t.foreground).child(m.Destination || "?"))
-              .child(div().text_size(9).text_color(t.muted).child(m.Mode || "")))
-            .child(div().text_size(9.5).text_color(t.dim).child(m.Source || "(anonymous)"))
-            .child(div().text_size(9).text_color(t.muted).child(m.Type || "")));
+              .child(div().text_size(10.5).font_semibold().text_color(t.foreground).child(m.Destination || "?"))
+              .child(div().text_size(10).text_color(t.muted).child(m.Mode || "")))
+            .child(div().text_size(10).text_color(t.dim).child(m.Source || "(anonymous)"))
+            .child(div().text_size(10).text_color(t.muted).child(m.Type || "")));
         }
       }
     } else if (this.detailTab === "network") {
       const net = this.detail?.NetworkSettings || {};
       detailRows.push(h_flex().flex_none().px(8).py(2).gap(6)
-        .child(div().flex_none().w(80).text_size(10).text_color(t.muted).child("IP"))
-        .child(div().flex_1().text_size(10).text_color(t.foreground).child(net.IPAddress || "-")));
+        .child(div().flex_none().w(80).text_size(10.5).text_color(t.muted).child("IP"))
+        .child(div().flex_1().text_size(10.5).text_color(t.foreground).child(net.IPAddress || "-")));
       detailRows.push(h_flex().flex_none().px(8).py(2).gap(6)
-        .child(div().flex_none().w(80).text_size(10).text_color(t.muted).child("Gateway"))
-        .child(div().flex_1().text_size(10).text_color(t.foreground).child(net.Gateway || "-")));
+        .child(div().flex_none().w(80).text_size(10.5).text_color(t.muted).child("Gateway"))
+        .child(div().flex_1().text_size(10.5).text_color(t.foreground).child(net.Gateway || "-")));
       detailRows.push(h_flex().flex_none().px(8).py(2).gap(6)
-        .child(div().flex_none().w(80).text_size(10).text_color(t.muted).child("Mac"))
-        .child(div().flex_1().text_size(10).text_color(t.foreground).child(net.MacAddress || "-")));
+        .child(div().flex_none().w(80).text_size(10.5).text_color(t.muted).child("Mac"))
+        .child(div().flex_1().text_size(10.5).text_color(t.foreground).child(net.MacAddress || "-")));
       const ports = net.Ports || {};
       if (Object.keys(ports).length) {
-        detailRows.push(div().px(8).py(4).text_size(10).font_semibold().text_color(t.muted).child("Ports"));
+        detailRows.push(div().px(8).py(4).text_size(10.5).font_semibold().text_color(t.muted).child("Ports"));
         for (const [k, v] of Object.entries(ports)) {
           const mapping = (v || []).map((p) => `${p.HostIp || "0.0.0.0"}:${p.HostPort}`).join(", ") || "not published";
           detailRows.push(h_flex().flex_none().px(8).py(1).gap(6)
-            .child(div().flex_none().text_size(9.5).text_color(t.accent).child(k))
-            .child(div().flex_1().text_size(9.5).text_color(t.foreground).child(mapping)));
+            .child(div().flex_none().text_size(10).text_color(t.accent).child(k))
+            .child(div().flex_1().text_size(10).text_color(t.foreground).child(mapping)));
         }
       }
       const nets = net.Networks || {};
       if (Object.keys(nets).length) {
-        detailRows.push(div().px(8).py(4).text_size(10).font_semibold().text_color(t.muted).child("Networks"));
+        detailRows.push(div().px(8).py(4).text_size(10.5).font_semibold().text_color(t.muted).child("Networks"));
         for (const [k, v] of Object.entries(nets)) {
           detailRows.push(h_flex().flex_none().px(8).py(1).gap(6)
-            .child(div().flex_none().text_size(9.5).text_color(t.accent).child(k))
-            .child(div().flex_1().text_size(9.5).text_color(t.foreground).child(v.IPAddress || "")));
+            .child(div().flex_none().text_size(10).text_color(t.accent).child(k))
+            .child(div().flex_1().text_size(10).text_color(t.foreground).child(v.IPAddress || "")));
         }
       }
     }
@@ -397,17 +406,17 @@ export default class Docker extends View {
     const btns = h_flex().flex_none().px(8).py(4).gap(4).items_center()
       .when(!running, (el) => el.child(this.actBtn("start", svg("mods/docker/icons/play.svg").size(12), "Start", t.ansi2, t, (cx) => this.doAction(cx, "Start", name, ["start", name]))))
       .when(running, (el) => el.child(this.actBtn("stop", svg("mods/docker/icons/stop.svg").size(12), "Stop", t.blocked, t, (cx) => this.doAction(cx, "Stop", name, ["stop", name]))))
-      .child(this.actBtn("restart", svg("mods/workspace-chrome/refresh.svg").size(12), "Restart", t.muted, t, (cx) => this.doAction(cx, "Restart", name, ["restart", name])))
+      .child(this.actBtn("restart", svg("mods/github/icons/refresh.svg").size(12), "Restart", t.muted, t, (cx) => this.doAction(cx, "Restart", name, ["restart", name])))
       .when(running, (el) => el.child(this.actBtn("pause", svg("mods/docker/icons/pause.svg").size(12), "Pause", t.muted, t, (cx) => this.doAction(cx, "Pause", name, ["pause", name]))))
       .child(this.actBtn("remove", svg("mods/workspace-chrome/x.svg").size(12), "Remove", t.blocked, t, (cx) => this.doAction(cx, "Remove", name, ["rm", "-f", name])));
 
-    return v_flex().flex_none().px(4).py(4).gap(4).bg(t.canvas).rounded(6).mx(4).mb(4)
+    return v_flex().flex_none().px(4).py(4).gap(4).bg(t.surface).rounded(6).mx(4).mb(4)
       .child(btns)
       .child(v_flex().flex_none().gap(2).children(detailRows));
   }
 
   actBtn(id, icon, title, color, t, fn) {
-    return div().id(id).w(22).h(22).flex().items_center().justify_center().rounded(4).cursor_pointer()
+    return div().id(id).size(24).flex().items_center().justify_center().rounded(6).cursor_pointer()
       .text_color(color).hover((s) => s.bg(t.raised).text_color(t.foreground))
       .on_click((_e, cx) => { cx.stop_propagation(); fn(cx); })
       .child(icon);
@@ -417,7 +426,7 @@ export default class Docker extends View {
   imagesView(t, cx) {
     const rows = [];
     rows.push(h_flex().flex_none().px(8).py(6).gap(4).items_center()
-      .child(div().text_size(11).text_color(t.muted).child(`${this.images.length} images`))
+      .child(div().text_size(11).font_medium().text_color(t.dim).child(`${this.images.length} images`))
       .child(div().flex_1())
       .child(this.actBtn("img-pull", svg("mods/workspace-chrome/plus.svg").size(12), "Pull", t.ansi2, t, (cx) => {
         this.error = "Use terminal: docker pull <image>";
@@ -427,13 +436,13 @@ export default class Docker extends View {
       const name = (img.Repository || "<none>") + ":" + (img.Tag || "<none>");
       rows.push(h_flex().id(`docker-img-${img.ID}`).h(32).px(8).gap(8).items_center().cursor_pointer().hover((s) => s.bg(t.hover))
         .child(svg("mods/docker/icons/image.svg").size(13).text_color(t.muted))
-        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).child(name))
-        .child(div().flex_none().text_size(10).text_color(t.dim).child(img.Size || ""))
+        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).tooltip(name).child(name))
+        .child(div().flex_none().text_size(10.5).text_color(t.dim).child(img.Size || ""))
         .child(h_flex().flex_none().gap(2)
           .child(this.actBtn("img-rm", svg("mods/workspace-chrome/x.svg").size(11), "Remove", t.blocked, t, (cx) => this.doAction(cx, "Remove image", img.ID, ["rmi", img.ID])))));
     }
     if (this.images.length === 0) {
-      rows.push(div().px(12).py(16).text_size(12).text_color(t.dim).child("No images found."));
+      rows.push(div().px(8).py(4).text_size(11.5).text_color(t.dim).child("No images found."));
     }
     return rows;
   }
@@ -442,18 +451,18 @@ export default class Docker extends View {
   volumesView(t, cx) {
     const rows = [];
     rows.push(h_flex().flex_none().px(8).py(6).gap(4).items_center()
-      .child(div().text_size(11).text_color(t.muted).child(`${this.volumes.length} volumes`))
+      .child(div().text_size(11).font_medium().text_color(t.dim).child(`${this.volumes.length} volumes`))
       .child(div().flex_1())
       .child(this.actBtn("vol-prune", svg("mods/docker/icons/prune.svg").size(12), "Prune unused", t.blocked, t, (cx) => this.doAction(cx, "Prune volumes", null, ["volume", "prune", "-f"]))));
     for (const v of this.volumes) {
       rows.push(h_flex().id(`docker-vol-${v.Name}`).h(32).px(8).gap(8).items_center().cursor_pointer().hover((s) => s.bg(t.hover))
         .child(svg("mods/docker/icons/volume.svg").size(13).text_color(t.muted))
-        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).child(v.Name || "?"))
-        .child(div().flex_none().text_size(10).text_color(t.dim).truncate().max_w(100).child(v.Driver || ""))
+        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).tooltip(v.Name || "?").child(v.Name || "?"))
+        .child(div().flex_none().text_size(10.5).text_color(t.dim).truncate().max_w(100).child(v.Driver || ""))
         .child(this.actBtn("vol-rm", svg("mods/workspace-chrome/x.svg").size(11), "Remove", t.blocked, t, (cx) => this.doAction(cx, "Remove volume", v.Name, ["volume", "rm", v.Name]))));
     }
     if (this.volumes.length === 0) {
-      rows.push(div().px(12).py(16).text_size(12).text_color(t.dim).child("No volumes found."));
+      rows.push(div().px(8).py(4).text_size(11.5).text_color(t.dim).child("No volumes found."));
     }
     return rows;
   }
@@ -462,18 +471,18 @@ export default class Docker extends View {
   networksView(t, cx) {
     const rows = [];
     rows.push(h_flex().flex_none().px(8).py(6).gap(4).items_center()
-      .child(div().text_size(11).text_color(t.muted).child(`${this.networks.length} networks`)));
+      .child(div().text_size(11).font_medium().text_color(t.dim).child(`${this.networks.length} networks`)));
     for (const n of this.networks) {
       rows.push(h_flex().id(`docker-net-${n.ID}`).h(32).px(8).gap(8).items_center().cursor_pointer().hover((s) => s.bg(t.hover))
         .child(svg("mods/docker/icons/network.svg").size(13).text_color(t.muted))
-        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).child(n.Name || "?"))
-        .child(div().flex_none().text_size(10).text_color(t.dim).child(n.Driver || ""))
-        .child(div().flex_none().text_size(10).text_color(t.muted).child(n.Scope || ""))
+        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).tooltip(n.Name || "?").child(n.Name || "?"))
+        .child(div().flex_none().text_size(10.5).text_color(t.dim).child(n.Driver || ""))
+        .child(div().flex_none().text_size(10.5).text_color(t.muted).child(n.Scope || ""))
         .when(n.Name !== "bridge" && n.Name !== "host" && n.Name !== "none", (el) =>
           el.child(this.actBtn("net-rm", svg("mods/workspace-chrome/x.svg").size(11), "Remove", t.blocked, t, (cx) => this.doAction(cx, "Remove network", n.Name, ["network", "rm", n.Name])))));
     }
     if (this.networks.length === 0) {
-      rows.push(div().px(12).py(16).text_size(12).text_color(t.dim).child("No networks found."));
+      rows.push(div().px(8).py(4).text_size(11.5).text_color(t.dim).child("No networks found."));
     }
     return rows;
   }
@@ -482,7 +491,7 @@ export default class Docker extends View {
   systemView(t, cx) {
     const rows = [];
     rows.push(h_flex().flex_none().px(8).py(6).gap(4).items_center()
-      .child(div().text_size(11).font_semibold().text_color(t.foreground).child("Docker System"))
+      .child(div().text_size(11).font_medium().text_color(t.dim).child("Docker System"))
       .child(div().flex_1())
       .child(this.actBtn("sys-prune", svg("mods/docker/icons/prune.svg").size(12), "Prune all", t.blocked, t, (cx) => this.doAction(cx, "Prune", null, ["system", "prune", "-f"]))));
     if (this.systemDf && this.systemDf.length) {
@@ -491,10 +500,10 @@ export default class Docker extends View {
           .child(div().flex_1().text_size(11).text_color(t.foreground).child(d.Type || "?"))
           .child(div().flex_none().text_size(11).text_color(t.muted).child(d.TotalCount || "0"))
           .child(div().flex_none().text_size(11).text_color(t.dim).child(d.Size || "0B"))
-          .child(div().flex_none().text_size(10).text_color(t.muted).child(d.Reclaimable || "")));
+          .child(div().flex_none().text_size(10.5).text_color(t.muted).child(d.Reclaimable || "")));
       }
     } else {
-      rows.push(div().px(12).py(16).text_size(12).text_color(t.dim).child("Loading system info..."));
+      rows.push(div().px(8).py(4).text_size(11.5).text_color(t.dim).child("Loading system info..."));
     }
     return rows;
   }

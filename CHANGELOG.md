@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Docker (simple panel): fixed the result check (`exit_code` → `code`), which
+  made every call throw and the panel dump raw command output as an error.
+  `docker ps` now asks only for the fields the panel shows instead of
+  `{{json .}}` (which embeds the full compose Labels map), calls go through
+  `sh -c` like Docker Pro, and errors are shown capped to one short line.
+- GitHub: on dark themes the primary button is warm amber with dark text
+  (the Omarchy accent family) instead of GitHub green; state colors stay
+  Primer. Light themes keep the green primary button.
+- Coherence pass: Vitals now uses the shared `ui.js` (36 px header, thin
+  bars, footer, polls only while shown) instead of its own one-off chrome.
+  The simple Docker panel's header, tabs, rows and type sizes now follow
+  the same scale, running rows hide the image column so names never
+  truncate, and the Git panel's header and sections match the shared look.
+- Sidebar: Spaces gets a fixed height and Agents sits directly below it
+  instead of floating in the middle of the leftover space.
+- Fixed invisible buttons: every refresh button pointed at
+  `mods/workspace-chrome/refresh.svg`, which does not exist; they now use
+  `mods/github/icons/refresh.svg`. The Git panel's discard (`undo.svg`)
+  asset moved into `mods/git-panel/icons/` for the same reason.
+
 ## v0.3.0
 
 - Sidebar: the Spaces and Agents headings are gone (the “N need you” count

@@ -3,6 +3,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, theme, checking, run, machines } from "herdr";
+import { head, iconButton, section, metric, bar, tone, dot, body, foot, errorBox, panelShown, size } from "./ui.js";
 
 const PANEL = "panel";
 const SAMPLE_MS = 2000;
@@ -108,7 +109,7 @@ export default class Vitals extends View {
     if (checking()) return;
     this.sample(cx);
     cx.timer.every(SAMPLE_MS, (cx) => {
-      this.sample(cx);
+      if (panelShown("vitals")) this.sample(cx);
     });
   }
 
@@ -134,7 +135,8 @@ export default class Vitals extends View {
         this.now = next;
         this.error = null;
       } catch (e) {
-        this.error = String(e);
+        const line = String(e).split("\n")[0].trim();
+        this.error = line.length > 180 ? `${line.slice(0, 180)}…` : line;
       } finally {
         this.busy = false;
       }
@@ -148,82 +150,73 @@ export default class Vitals extends View {
     const cpu = this.cpuHistory.at(-1) ?? null;
     const memPct = s?.mem.total ? (s.mem.used / s.mem.total) * 100 : 0;
     const diskPct = s?.disk?.total ? (s.disk.used / s.disk.total) * 100 : 0;
-    const warn = (pct, high = 85) => pct >= 95 ? t.ansi1 : pct >= high ? t.ansi3 : t.accent;
     const batt = s?.battery;
-
-    const iconButton = (id, glyph, label, action) => div().id(id).size(22).flex().items_center().justify_center()
-      .rounded(5).text_size(13).text_color(t.muted).cursor_pointer().accessibility_label(label).tooltip(label)
-      .hover((h) => h.bg(t.hover).text_color(t.foreground)).on_click(action).child(glyph);
-
-    const bar = (pct, color) => div().h(6).w_full().rounded(3).bg(t.border).overflow_hidden()
-      .child(div().h_full().w(`${clamp(pct)}%`).rounded(3).bg(color));
-
-    const section = (title, aside, children) => v_flex().gap(6)
-      .child(h_flex().items_center().justify_between()
-        .child(div().text_size(11).font_semibold().text_color(t.dim).child(title))
-        .when(Boolean(aside), (el) => el.child(div().text_size(11).text_color(t.muted).child(aside))))
-      .children(children);
-
-    const line = (left, right, color) => h_flex().items_center().justify_between().text_size(11.5)
-      .child(div().text_color(t.muted).child(left))
-      .child(div().text_color(color ?? t.foreground).child(right));
 
     const spark = h_flex().h(20).items_end().gap(1).children(
       Array.from({ length: HISTORY }, (_, i) => {
         const v = this.cpuHistory[i - (HISTORY - this.cpuHistory.length)];
         return div().flex_1().min_w(1).rounded(1)
           .h(v === undefined ? 2 : Math.max(2, Math.round((clamp(v) / 100) * 20)))
-          .bg(v === undefined ? t.border : v >= 85 ? t.ansi1 : v >= 70 ? t.ansi3 : t.accent);
+          .bg(v === undefined ? t.border : tone(t, v));
       }),
     );
 
     const remote = machines().filter((m) => m.name);
-    const dot = (color) => div().size(6).flex_none().rounded(3).bg(color);
     const machineColor = (state) => state === "ready" ? t.ansi2 : state === "loading" ? t.ansi3 : t.ansi1;
 
-    const header = h_flex().h(46).px(16).gap(8).flex_none().items_center()
-      .child(div().text_size(13).font_medium().child("Vitals"))
-      .child(div().text_size(11).text_color(t.muted).truncate().child(s?.host ?? "…"))
-      .child(div().flex_1())
-      .child(iconButton("vitals-refresh", svg("mods/workspace-chrome/refresh.svg").size(13).text_color(t.muted), "Refresh", (_e, cx) => this.sample(cx)))
-      .child(iconButton("vitals-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide", () => run("layout.hide", { id: PANEL })));
+    const group = (...children) => v_flex().gap(2).children(children);
+    const barRow = (pct) => h_flex().h(16).items_center().child(bar(t, pct, tone(t, pct)));
 
-    const body = v_flex().id("vitals-body").flex_1().min_h(0).overflow_y_scrollbar().px(16).py(12).gap(14)
-      .when(Boolean(this.error) && !s, (el) => el.child(div().text_size(11).text_color(t.ansi1).child(this.error)))
-      .child(section("CPU", cpu === null ? "…" : `${Math.round(cpu)}%`, [
-        spark,
-        line("Load", s ? s.load.slice(0, 3).map((n) => n.toFixed(2)).join("  ") : "…"),
-      ]))
-      .child(section("Memory", s ? `${Math.round(memPct)}%` : "…", [
-        bar(memPct, warn(memPct)),
-        line("Used", s ? `${gb(s.mem.used)} / ${gb(s.mem.total)}` : "…"),
-        line("Swap", s ? (s.mem.swapTotal ? `${gb(s.mem.swapUsed)} / ${gb(s.mem.swapTotal)}` : "none") : "…"),
-      ]))
-      .child(section("Disk", s?.disk ? `${Math.round(diskPct)}%` : "…", [
-        bar(diskPct, warn(diskPct, 90)),
-        line("Free", s?.disk ? `${gb(s.disk.free)} of ${gb(s.disk.total)}` : "…"),
-      ]))
-      .when(Boolean(batt), (el) => el.child(section("Battery", `${batt.pct}%`, [
-        bar(batt.pct, batt.pct <= 15 && !batt.ac ? t.ansi1 : batt.ac ? t.ansi2 : t.accent),
-        line("State", `${batt.state}${batt.ac ? " · on AC" : ""}`),
+    return v_flex().id("vitals").size_full().min_h(0).bg(t.background).text_color(t.foreground)
+      .child(head(t, {
+        icon: "mods/icon-tabs/vitals.svg",
+        title: "Vitals",
+        aside: s?.host ?? "",
+        buttons: [
+          iconButton(t, "vitals-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.sample(cx), this.busy),
+          iconButton(t, "vitals-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide panel", () => run("layout.hide", { id: PANEL })),
+        ],
+      }))
+      .child(body("vitals-body").child(v_flex().px(8).gap(12).children([
+        ...(this.error && !s ? [errorBox(t, "Couldn't read vitals", this.error)] : []),
+        group(
+          section(t, "CPU", cpu === null ? "…" : `${Math.round(cpu)}%`),
+          spark,
+          metric(t, "Load", s ? s.load.slice(0, 3).map((n) => n.toFixed(2)).join("  ") : "…"),
+        ),
+        group(
+          section(t, "Memory", s ? `${Math.round(memPct)}%` : "…"),
+          barRow(memPct),
+          metric(t, "Used", s ? `${gb(s.mem.used)} / ${gb(s.mem.total)}` : "…"),
+          metric(t, "Swap", s ? (s.mem.swapTotal ? `${gb(s.mem.swapUsed)} / ${gb(s.mem.swapTotal)}` : "none") : "…"),
+        ),
+        group(
+          section(t, "Disk", s?.disk ? `${Math.round(diskPct)}%` : "…"),
+          barRow(diskPct),
+          metric(t, "Free", s?.disk ? `${gb(s.disk.free)} of ${gb(s.disk.total)}` : "…"),
+        ),
+        ...(batt ? [group(
+          section(t, "Battery", `${batt.pct}%`),
+          h_flex().h(16).items_center().child(bar(t, batt.pct, batt.pct <= 15 && !batt.ac ? t.ansi1 : batt.ac ? t.ansi2 : tone(t, batt.pct))),
+          metric(t, "State", `${batt.state}${batt.ac ? " · on AC" : ""}`),
+        )] : []),
+        group(
+          section(t, "Network", ""),
+          metric(t, "↓ Download", rate(this.rates.rx), t.ansi6),
+          metric(t, "↑ Upload", rate(this.rates.tx), t.ansi4),
+        ),
+        group(
+          section(t, "System", ""),
+          metric(t, "Temperature", s && s.temp > 0 ? `${Math.round(s.temp)}°C` : "n/a"),
+        ),
+        ...(remote.length ? [group(
+          section(t, "Machines", `${remote.length} remote`),
+          ...remote.map((m) => h_flex().h(20).gap(8).items_center()
+            .child(dot(t, machineColor(m.layout)))
+            .child(div().flex_1().min_w(0).truncate().text_size(size.second).text_color(t.foreground).tooltip(m.name).child(m.name))
+            .child(div().flex_none().text_size(size.second).text_color(m.layout === "ready" ? t.muted : machineColor(m.layout)).child(m.layout))),
+        )] : []),
       ])))
-      .child(section("Network", null, [
-        h_flex().gap(18).text_size(11.5)
-          .child(h_flex().gap(5).items_center().child(div().text_color(t.ansi6).child("↓")).child(div().child(rate(this.rates.rx))))
-          .child(h_flex().gap(5).items_center().child(div().text_color(t.ansi4).child("↑")).child(div().child(rate(this.rates.tx)))),
-      ]))
-      .child(section("System", s ? `Up ${uptimeText(s.uptime)}` : "…", [
-        line("Temperature", s && s.temp > 0 ? `${Math.round(s.temp)}°C` : "n/a"),
-      ]))
-      .when(remote.length > 0, (el) => el.child(section("Machines", `${remote.length} remote`, remote.map((m) =>
-        h_flex().gap(8).items_center().text_size(11.5)
-          .child(dot(machineColor(m.layout)))
-          .child(div().text_color(t.foreground).child(m.name))
-          .child(div().flex_1())
-          .child(div().text_color(m.layout === "ready" ? t.muted : machineColor(m.layout)).child(m.layout))))));
-
-    return v_flex().id("vitals").size_full().min_h(0).rounded(10).overflow_hidden()
-      .bg(t.background).border_1().border_color(t.border).text_color(t.foreground)
-      .child(header).child(body);
+      .child(foot(t, s ? `Up ${uptimeText(s.uptime)}` : "", batt ? `${batt.pct}%${batt.ac ? " · AC" : ""}` : ""));
   }
 }

@@ -239,7 +239,7 @@ export default class Audio extends View {
     const list = body("audio-body");
     if (this.error && !this.data) {
       list.child(errorBox(t, "Couldn't read the audio", this.error,
-        [iconButton(t, "audio-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
+        [iconButton(t, "audio-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
     } else if (!this.data) {
       list.child(loading(t, "Reading audio…"));
     } else {
@@ -256,7 +256,7 @@ export default class Audio extends View {
         title: "Audio",
         aside: this.data ? `${this.preview ?? this.data.master.volume}%` : "",
         buttons: [
-          iconButton(t, "audio-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
+          iconButton(t, "audio-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
       .child(list)

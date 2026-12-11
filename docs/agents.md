@@ -24,8 +24,8 @@ in a hurry) with no prior context.
 - **One mod per idea.** Do not fold unrelated features into an existing mod.
 - **`ui.js` is one design, copied everywhere.** If you change it, change it in
   every personal mod (`cloudflare`, `cf-deploys`, `ports`, `repo-health`,
-  `docker-pro`, `audio`, `tailscale`, `disk`) and in all copies keep byte
-  identical content.
+  `docker-pro`, `audio`, `tailscale`, `disk`, `sessions`, `vitals`) and in all
+  copies keep byte identical content.
 - **English** for code, comments, UI strings and docs (the app and its manual
   are English). The person speaks Spanish: reply to them in Spanish.
 

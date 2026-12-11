@@ -167,7 +167,7 @@ export default class CloudflareDeploys extends View {
           .child("Open Cloudflare"));
     } else if (this.error && !this.deploys) {
       list.child(errorBox(t, "Cloudflare didn't answer", this.error,
-        [iconButton(t, "cfd-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
+        [iconButton(t, "cfd-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
     } else if (!this.deploys) {
       list.child(loading(t, "Reading deployments…"));
     } else {
@@ -188,7 +188,7 @@ export default class CloudflareDeploys extends View {
         title: "Deploys",
         aside: this.deploys ? String(this.deploys.length) : "",
         buttons: [
-          iconButton(t, "cfd-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
+          iconButton(t, "cfd-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
       .when(Boolean(this.deploys), (el) => el.child(searchField(t, this.search)))

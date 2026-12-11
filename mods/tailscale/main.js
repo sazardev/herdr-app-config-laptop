@@ -167,7 +167,7 @@ export default class Tailscale extends View {
     const list = body("ts-body").gap(10);
     if (this.error && !this.data) {
       list.child(errorBox(t, "Tailscale didn't answer", this.error,
-        [iconButton(t, "ts-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
+        [iconButton(t, "ts-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
     } else if (!this.data) {
       list.child(loading(t, "Reading Tailscale…"));
     } else {
@@ -192,7 +192,7 @@ export default class Tailscale extends View {
         title: "Tailscale",
         aside: this.data?.version ?? "",
         buttons: [
-          iconButton(t, "ts-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
+          iconButton(t, "ts-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
         ],
       }))
       .when(Boolean(this.data), (el) => el.child(searchField(t, this.search)))

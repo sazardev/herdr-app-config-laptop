@@ -327,7 +327,7 @@ export default class Git extends View {
   // ---- view -----------------------------------------------------------------
 
   iconBtn(id, label, title, t, fn, color) {
-    return div().id(id).w(20).h(20).flex().flex_none().items_center().justify_center().rounded(4).text_size(13)
+    return div().id(id).size(24).flex().flex_none().items_center().justify_center().rounded(6).text_size(12.5)
       .text_color(color ?? t.muted).cursor_pointer().hover((s) => s.bg(t.raised).text_color(t.foreground))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => { cx.stop_propagation(); fn(cx); }).child(label);
@@ -336,18 +336,18 @@ export default class Git extends View {
   section(id, title, count, t, body, actions) {
     const folded = this.fold[id];
     return v_flex().flex_none()
-      .child(h_flex().id(`sec-${id}`).h(28).px(10).gap(6).items_center().cursor_pointer().bg(t.chrome)
+      .child(h_flex().id(`sec-${id}`).h(24).px(8).gap(6).items_center().cursor_pointer()
         .hover((s) => s.bg(t.hover)).on_hover((h, cx) => { this.hoverSec = h ? id : this.hoverSec === id ? null : this.hoverSec; cx.notify(); })
         .on_click((_e, cx) => this.toggle(id, cx))
         .child(svg(folded ? "mods/files/chevron-right.svg" : "mods/files/chevron-down.svg").size(12).text_color(t.dim))
-        .child(div().text_size(11).font_semibold().text_color(t.muted).child(title.toUpperCase()))
+        .child(div().text_size(11).font_medium().text_color(t.dim).child(title))
         .child(div().flex_1())
         .when(Boolean(actions) && this.hoverSec === id, (e) => e.children(actions))
         .when(count !== null, (e) => e.child(div().px(5).rounded(8).bg(t.raised).text_size(10).text_color(t.muted).child(String(count)))))
       .when(!folded, (e) => e.child(body));
   }
 
-  empty(text, t) { return div().px(14).py(6).text_size(12).text_color(t.dim).child(text); }
+  empty(text, t) { return div().px(8).py(2).text_size(11.5).text_color(t.dim).child(text); }
 
   diffView(t, mono) {
     return v_flex().mx(8).mb(6).py(4).rounded(6).border_1().border_color(t.border).bg(t.canvas).font_family(mono).text_size(11).overflow_hidden()
@@ -371,10 +371,10 @@ export default class Git extends View {
             ? div().id(`d-${id}`).px(6).h(20).flex().items_center().rounded(4).bg(t.ansi1).text_color(t.background).text_size(11).cursor_pointer()
                 .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
                 .on_click((_e, cx) => { cx.stop_propagation(); this.discard(f, cx); }).child(f.untracked ? "Delete?" : "Discard?")
-            : this.iconBtn(`d-${id}`, svg("mods/workspace-chrome/undo.svg").size(13), "Discard", t, (cx) => { this.armed = id; cx.notify(); }),
+            : this.iconBtn(`d-${id}`, svg("mods/git-panel/icons/undo.svg").size(13), "Discard", t, (cx) => { this.armed = id; cx.notify(); }),
            this.iconBtn(`s-${id}`, svg("mods/workspace-chrome/plus.svg").size(13), "Stage", t, (cx) => this.stage([f.path], cx))];
       return v_flex()
-        .child(h_flex().id(`f-${id}`).h(24).pl(22).pr(10).gap(6).items_center().text_size(12).cursor_pointer()
+        .child(h_flex().id(`f-${id}`).h(28).pl(22).pr(8).gap(6).items_center().text_size(11.5).cursor_pointer()
           .when(open, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
           .on_hover((h, cx) => { if (h) this.hoverFile = id; else if (this.hoverFile === id) { this.hoverFile = null; if (this.armed === id) this.armed = null; } cx.notify(); })
           .on_click((_e, cx) => this.toggleDiff(f, cx))
@@ -398,16 +398,16 @@ export default class Git extends View {
       return div().flex_none().px(5).rounded(4).border_1().border_color(c).text_color(c).text_size(10).max_w(150).truncate().child(tag ? name.slice(5) : name);
     };
     return v_flex().py(4).children(this.graph.map((row) => {
-      if (!row.hash) return h_flex().h(18).px(10).child(lanes(row.lanes));
+      if (!row.hash) return h_flex().h(18).px(8).child(lanes(row.lanes));
       const open = this.openCommit === row.hash, refs = row.refs.filter((r) => r !== "HEAD" && !r.endsWith("/HEAD"));
       return v_flex()
-        .child(h_flex().id(`c-${row.hash}`).h(22).px(10).gap(6).items_center().cursor_pointer().when(open, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
+        .child(h_flex().id(`c-${row.hash}`).h(22).px(8).gap(6).items_center().cursor_pointer().when(open, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => this.toggleCommit(row.hash, cx))
           .child(lanes(row.lanes))
           .children(refs.slice(0, 3).map(refPill))
           .child(div().flex_1().min_w(0).truncate().text_size(12).child(row.subject))
           .child(div().flex_none().text_size(10).text_color(t.dim).child(row.when.replace(/ ago$/, ""))))
-        .when(open, (e) => e.child(v_flex().mx(10).my(4).p(8).rounded(6).bg(t.raised).font_family(mono).text_size(11)
+        .when(open, (e) => e.child(v_flex().mx(8).my(4).p(8).rounded(6).bg(t.raised).font_family(mono).text_size(11)
           .child(h_flex().gap(8).pb(4).child(div().text_color(t.accent).child(row.hash)).child(div().text_color(t.dim).truncate().child(row.author)))
           .children((this.detail ?? ["Loading…"]).map((l) => div().truncate().text_color(/\|\s+\d+/.test(l) ? t.muted : t.foreground).child(l || " ")))));
     }));
@@ -421,7 +421,7 @@ export default class Git extends View {
     const stateColor = (p) => p.state === "merged" ? t.ansi5 : p.state === "closed" ? t.ansi1 : p.draft ? t.dim : t.ansi2;
     const stateLabel = (p) => p.state === "merged" ? "merged" : p.state === "closed" ? "closed" : p.draft ? "draft" : "open";
     return v_flex().py(4).children(this.prs.map((p) =>
-      v_flex().id(`pr-${p.url}`).px(12).py(6).gap(2).cursor_pointer().when(p.mine, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
+      v_flex().id(`pr-${p.url}`).px(8).py(6).gap(2).cursor_pointer().when(p.mine, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
         .on_click(() => openUrl(p.url))
         .child(h_flex().gap(6).items_center()
           .child(div().flex_none().text_size(11).text_color(stateColor(p)).child("●"))
@@ -442,27 +442,28 @@ export default class Git extends View {
     const staged = this.files.filter((f) => f.kind === "staged"), unstaged = this.files.filter((f) => f.kind === "unstaged");
     const canCommit = Boolean(this.message.trim() && this.root && this.files.length && !this.busy);
     const syncLabel = !this.upstream ? (this.remotes.length && this.hasHead && this.branch !== "HEAD" ? "Publish branch" : null) : this.behind || this.ahead ? `Sync  ↓${this.behind} ↑${this.ahead}` : null;
-    return v_flex().id("git").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border)
-      .text_color(t.foreground).text_size(13).track_focus(this.handle)
+    return v_flex().id("git").size_full().min_h(0).bg(t.background)
+      .text_color(t.foreground).text_size(12.5).track_focus(this.handle)
       .on_key_down((e, cx) => { if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); } })
       // header
-      .child(v_flex().flex_none().px(12).pt(8).pb(10).gap(8)
-        .child(h_flex().gap(6).items_center()
-          .child(div().font_semibold().truncate().child(name))
-          .when(Boolean(this.root), (e) => e.child(div().px(5).rounded(4).bg(t.raised).text_size(11).text_color(t.accent).max_w(180).truncate().child(this.branch)))
+      .child(v_flex().flex_none().px(8).pt(2).pb(8).gap(8)
+        .child(h_flex().h(36).gap(7).items_center()
+          .child(svg("mods/workspace-chrome/git-branch.svg").size(14).flex_none().text_color(t.dim))
+          .child(div().flex_none().font_medium().truncate().tooltip(name).child(name))
+          .when(Boolean(this.root), (e) => e.child(div().px(5).rounded(4).bg(t.raised).text_size(10.5).text_color(t.accent).max_w(180).truncate().tooltip(this.branch).child(this.branch)))
           .child(div().flex_1())
           .when(Boolean(this.loading || this.prLoading || this.busy), (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.dim).spin(900)))
-          .child(this.iconBtn("git-refresh", svg("mods/workspace-chrome/refresh.svg").size(13).text_color(t.muted), "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
+          .child(this.iconBtn("git-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", t, (cx) => { this.refresh(cx); this.loadPrs(cx, true); }))
           .child(this.iconBtn("git-close", svg("mods/workspace-chrome/x.svg").size(13), "Hide", t, () => run("layout.hide", { id: "panel" }))))
         .when(Boolean(this.root), (e) => e
           .child(div().id("commit-message").h(32).px(10).flex().items_center().rounded(6).border_1().border_color(this.typing ? t.accent : t.input).bg(t.canvas)
-            .cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(12).text_color(t.foreground)))
+            .cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(11.5).text_color(t.foreground)))
           .child(h_flex().gap(6)
-            .child(div().id("commit").flex_1().h(28).flex().items_center().justify_center().rounded(6).text_size(12)
+            .child(div().id("commit").flex_1().h(28).flex().items_center().justify_center().rounded(6).text_size(11.5)
               .bg(canCommit ? t.solid : t.raised).text_color(canCommit ? t.solid_foreground : t.dim)
               .when(canCommit, (e) => e.cursor_pointer().hover((s) => s.opacity(0.9))).on_click((_e, cx) => this.commit(cx))
               .child(this.busy === "Commit" ? "Committing…" : staged.length || !this.files.length ? "✓ Commit" : "✓ Commit All"))
-            .when(Boolean(syncLabel), (e) => e.child(div().id("sync").h(28).px(10).flex().items_center().rounded(6).text_size(12).border_1().border_color(t.input)
+            .when(Boolean(syncLabel), (e) => e.child(div().id("sync").h(28).px(10).flex().items_center().rounded(6).text_size(11.5).border_1().border_color(t.input)
               .cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.upstream ? this.sync(cx) : this.publish(cx))
               .child(this.busy && this.busy !== "Commit" && ["Sync", "Pull", "Push", "Publish"].includes(this.busy) ? `${this.busy}…` : syncLabel)))))
         .when(Boolean(this.root) && Boolean(this.upstream), (e) => e.child(div().text_size(10).text_color(t.dim).truncate().child(`tracking ${this.upstream}`)))

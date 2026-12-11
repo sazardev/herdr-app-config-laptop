@@ -231,7 +231,7 @@ export default class Cloudflare extends View {
       tint: false,
       buttons: [
         div().flex_none().max_w(160).truncate().text_size(size.meta).text_color(t.dim).tooltip(account).child(account),
-        this.iconButton(t, "cf-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
+        this.iconButton(t, "cf-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
       ],
     });
   }

@@ -169,7 +169,7 @@ export default class Ports extends View {
     const list = body("ports-body").gap(1);
     if (this.error && !this.rows) {
       list.child(errorBox(t, "Couldn't read the sockets", this.error,
-        [iconButton(t, "ports-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
+        [iconButton(t, "ports-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
     } else if (!this.rows) {
       list.child(loading(t, "Reading listening sockets…"));
     } else {
@@ -195,7 +195,7 @@ export default class Ports extends View {
         buttons: [
           chip(t, "ports-sort-port", "port", (_e, cx) => this.setSort("port", cx), this.sort === "port"),
           chip(t, "ports-sort-name", "name", (_e, cx) => this.setSort("name", cx), this.sort === "name"),
-          iconButton(t, "ports-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
+          iconButton(t, "ports-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
         ],
       }))
       .when(Boolean(this.rows), (el) => el.child(searchField(t, this.search)))

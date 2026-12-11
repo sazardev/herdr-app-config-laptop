@@ -98,7 +98,7 @@ export default class SheetSide extends View {
       this.narrow = narrow;
       this.revealSpace();
     }
-    return v_flex().size_full().min_h(0).text_size(13)
+    return v_flex().size_full().min_h(0).text_size(12.5)
       .on_window_mouse_move((e, cx) => {
         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
       })
@@ -117,7 +117,7 @@ export default class SheetSide extends View {
   }
 
   agentList(t, narrow) {
-    return v_flex().size_full().min_h(0).text_size(13)
+    return v_flex().size_full().min_h(0).text_size(12.5)
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t), agents().some(a => a.status === "blocked") && groupedBySpace() ? 24 : 8).mx(8).mt(2)))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")

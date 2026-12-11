@@ -88,6 +88,7 @@ container), verified, and reverted.
 | `cx.notify() is not allowed during the render phase` | calling a state-changing method from `render()` | move it to an event handler or `cx.spawn` |
 | `module resolves outside the application directory` | importing from another mod folder | copy the module into the mod |
 | Panel shows the old version | a `touch` did not reload it | save the file (real content change) |
+| Panel shows the old version after editing through a symlink | the watcher misses changes made outside `~/.config/herdr-app/` and stack children stay alive | `herdr-app do app.restart` (terminals keep running) |
 
 ## Layout housekeeping
 

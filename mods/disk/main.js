@@ -300,7 +300,7 @@ export default class Disk extends View {
           .child(chip(t, "disk-copy-path", "copy", (_e, cx) => this.copy(this.path, cx)))
           .child(iconButton(t, "disk-terminal", svg("mods/workspace-chrome/terminal.svg").size(12), "Terminal here",
             () => run("terminal.open", { folder: this.path })))
-          .child(iconButton(t, "disk-rescan", svg("mods/workspace-chrome/refresh.svg").size(12), "Scan again", (_e, cx) => this.ensureScan(cx, true), scanning))))
+          .child(iconButton(t, "disk-rescan", svg("mods/github/icons/refresh.svg").size(12), "Scan again", (_e, cx) => this.ensureScan(cx, true), scanning))))
       .child(this.breadcrumb(t, cx))
       .when(Boolean(current), (el) => el.child(searchField(t, this.search)))
       .when(Boolean(this.scanError), (el) => el.child(div().px(8).py(2).text_size(size.meta).text_color(t.blocked).child(this.scanError)))
@@ -332,7 +332,7 @@ export default class Disk extends View {
     const list = body("disk-body");
     if (this.error && !this.stats) {
       list.child(errorBox(t, "Couldn't read the disks", this.error,
-        [iconButton(t, "disk-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.loadStats(cx))]));
+        [iconButton(t, "disk-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.loadStats(cx))]));
     } else if (!this.stats) {
       list.child(loading(t, "Reading disks…"));
     } else {
@@ -358,7 +358,7 @@ export default class Disk extends View {
         title: "Disk",
         aside: root ? `${root.pct}%` : "",
         buttons: [
-          iconButton(t, "disk-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh",
+          iconButton(t, "disk-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh",
             (_e, cx) => { this.loadStats(cx); this.ensureScan(cx, true); }, this.loading),
         ],
       }))

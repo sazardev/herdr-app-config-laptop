@@ -169,7 +169,7 @@ export default class RepoHealth extends View {
     const list = body("rh-body").gap(1);
     if (this.error && !this.repos) {
       list.child(errorBox(t, "Couldn't read the repos", this.error,
-        [iconButton(t, "rh-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
+        [iconButton(t, "rh-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]));
     } else if (!this.repos) {
       list.child(loading(t, "Reading repos…"));
     } else if (this.repos.length === 0) {
@@ -195,7 +195,7 @@ export default class RepoHealth extends View {
         title: "Repos",
         aside: this.repos ? `${this.repos.length}${dirty ? ` · ${dirty} dirty` : ""}` : "",
         buttons: [
-          iconButton(t, "rh-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
+          iconButton(t, "rh-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.busy),
         ],
       }))
       .child(this.rootRow(t, cx))

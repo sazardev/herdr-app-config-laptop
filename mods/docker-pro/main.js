@@ -541,7 +541,7 @@ export default class DockerPro extends View {
         h_flex().size(24).flex_none().items_center().justify_center()
           .tooltip(daemon ? "daemon connected" : "daemon not answering")
           .child(this.dot(t, daemon ? t.ansi2 : t.blocked).when(this.loading, (el) => el.loop("opacity", { from: 0.3, to: 1, period: 1200 }))),
-        this.iconButton(t, "dp-refresh", svg("mods/workspace-chrome/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
+        this.iconButton(t, "dp-refresh", svg("mods/github/icons/refresh.svg").size(13), "Refresh", (_e, cx) => this.load(cx), this.loading),
       ],
     });
   }
@@ -564,7 +564,7 @@ export default class DockerPro extends View {
   body(t, cx) {
     if (this.error && !this.data)
       return errorBox(t, "Docker isn't answering", this.error,
-        [iconButton(t, "dp-retry", svg("mods/workspace-chrome/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]);
+        [iconButton(t, "dp-retry", svg("mods/github/icons/refresh.svg").size(12), "Try again", (_e, cx) => this.load(cx))]);
     if (!this.data)
       return loading(t, "Talking to Docker…");
     return v_flex().flex_1().min_h(0).gap(0)
