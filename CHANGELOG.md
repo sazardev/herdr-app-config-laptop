@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.4.0
+
 - Docker (simple panel): fixed the result check (`exit_code` → `code`), which
   made every call throw and the panel dump raw command output as an error.
   `docker ps` now asks only for the fields the panel shows instead of
@@ -34,6 +36,22 @@
   palette as a personal mod, boosted with `Panel: …` entries for every
   sidebar panel (with icons), hover selection sync, Home/End and a
   12-row list.
+- New panels: **Clipboard** (Omarchy history, click to copy back),
+  **Notes** (one-line captures to `~/Notes/herdr/`) and **AI usage**
+  (Claude plan windows from the local limits cache).
+- Omarchy auto-sync: a systemd user service
+  (`scripts/watch-omarchy-theme.sh`, installed by `scripts/link.sh`)
+  regenerates the Herdr themes and reapplies the matching one whenever
+  the Omarchy theme changes.
+- Config popup gains Zoom and Sounds chips; the agents list gains
+  All/Blocked/Working/Idle filter chips; the palette gains Quick
+  actions (new space running OpenCode/Claude/Grok, configure popup).
+- Bootstrap and checks: `scripts/link.sh` reproduces the whole setup
+  on a new machine (links, backup, service install) and
+  `scripts/check-all.sh` verifies JSON, the shared `ui.js` copies,
+  that every mod loads, and that every referenced icon exists.
+- Docs: specs for GitHub, Vitals, Git, Docker, palette-pro and the new
+  panels; README screenshots.
 
 ## v0.3.0
 

@@ -18,7 +18,10 @@
       "appbar_sessions": "hide",
       "appbar_top": "show",
       "appbar_services": "show",
-      "appbar_updates": "show"
+      "appbar_updates": "show",
+      "appbar_clipboard": "show",
+      "appbar_notes": "show",
+      "appbar_ai_usage": "show"
     }
   }
 }

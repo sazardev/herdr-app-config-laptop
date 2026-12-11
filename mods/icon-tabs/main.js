@@ -49,7 +49,7 @@ function savedPanels() {
   return {};
 }
 
-const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk", "top", "services", "updates"];
+const PLUGIN_IDS = ["git", "github", "vitals", "docker", "cloudflare", "ports", "repo-health", "cf-deploys", "docker-pro", "audio", "tailscale", "disk", "top", "services", "updates", "clipboard", "notes", "ai-usage"];
 // Panel id -> the Settings > Look switch that shows or hides its bar button.
 const PANEL_OPTS = {
   files: "appbar_files",
@@ -69,6 +69,9 @@ const PANEL_OPTS = {
   top: "appbar_top",
   services: "appbar_services",
   updates: "appbar_updates",
+  clipboard: "appbar_clipboard",
+  notes: "appbar_notes",
+  "ai-usage": "appbar_ai_usage",
 };
 function enableRestore() {
   if (shared("layout") !== "omarchy") return;
@@ -342,6 +345,9 @@ export default class Tabs extends View {
         .when(enabled.includes("top"), el => el.child(panelSlot(panelButton("top", "Processes", "mods/top/icon.svg"), panelOn("top"))))
         .when(enabled.includes("services"), el => el.child(panelSlot(panelButton("services", "Services", "mods/services/icon.svg"), panelOn("services"))))
         .when(enabled.includes("updates"), el => el.child(panelSlot(panelButton("updates", "Updates", "mods/updates/icon.svg"), panelOn("updates"))))
+        .when(enabled.includes("clipboard"), el => el.child(panelSlot(panelButton("clipboard", "Clipboard", "mods/clipboard/icon.svg"), panelOn("clipboard"))))
+        .when(enabled.includes("notes"), el => el.child(panelSlot(panelButton("notes", "Notes", "mods/notes/icon.svg"), panelOn("notes"))))
+        .when(enabled.includes("ai-usage"), el => el.child(panelSlot(panelButton("ai-usage", "AI usage", "mods/ai-usage/icon.svg"), panelOn("ai-usage"))))
         .when(panelStrip, el => el.child(button("panels-toggle",
           svg(`mods/workspace-chrome/chevron-${this.collapsed ? "left" : "right"}.svg`).size(12),
           `${this.collapsed ? "Show" : "Hide"} panel buttons · right-click for options`,

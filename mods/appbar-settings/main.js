@@ -28,6 +28,9 @@ const PANELS = [
   ["appbar_top", "Processes"],
   ["appbar_services", "Services"],
   ["appbar_updates", "Updates"],
+  ["appbar_clipboard", "Clipboard"],
+  ["appbar_notes", "Notes"],
+  ["appbar_ai_usage", "AI usage"],
 ];
 
 const THEME_CHOICES = [
@@ -95,6 +98,28 @@ export default class AppbarSettings extends View {
       return null;
     };
     return find(layout())?.size?.px ?? 368;
+  }
+
+  // Top-level settings (zoom, sounds): same read-modify-write discipline.
+  setTop(key, value, cx) {
+    cx.spawn(async (cx) => {
+      try {
+        const { text, cfg } = await this.read();
+        cfg[key] = value;
+        await writeTextFile(PATH, `${JSON.stringify(cfg, null, 2)}\n`, text);
+        this.cfg = cfg;
+        this.error = null;
+        this.saved = key;
+        cx.timer.after(1200, (cx) => {
+          if (this.saved !== key) return;
+          this.saved = null;
+          cx.notify();
+        });
+      } catch (e) {
+        this.error = String(e?.message ?? e);
+      }
+      cx.notify();
+    });
   }
 
   // Read, change one key, write back only if the file did not change meanwhile.
@@ -176,6 +201,25 @@ export default class AppbarSettings extends View {
       })));
   }
 
+  zoomRow(t, cx) {
+    const zooms = [0.9, 1, 1.1, 1.25];
+    const current = Number(this.cfg?.zoom ?? 1) || 1;
+    const nearest = zooms.reduce((best, z) => Math.abs(z - current) < Math.abs(best - current) ? z : best, zooms[0]);
+    return h_flex().h(22).gap(6).items_center()
+      .child(div().flex_1().min_w(0).truncate().text_size(11.5)
+        .text_color(this.saved === "zoom" ? t.accent : t.muted).child("Zoom"))
+      .children(zooms.map((z) => this.chip(t, `zoom-${z}`, `${z}×`, nearest === z, () => this.setTop("zoom", z, cx))));
+  }
+
+  soundsRow(t, cx) {
+    const on = this.cfg?.sounds?.enabled !== false;
+    return h_flex().h(22).gap(6).items_center()
+      .child(div().flex_1().min_w(0).truncate().text_size(11.5)
+        .text_color(this.saved === "sounds" ? t.accent : t.muted).child("Sounds"))
+      .child(this.chip(t, "sounds-on", "On", on, () => this.setTop("sounds", { enabled: true }, cx)))
+      .child(this.chip(t, "sounds-off", "Off", !on, () => this.setTop("sounds", { enabled: false }, cx)));
+  }
+
   heading(t, title) {
     return h_flex().h(22).items_center().gap(6)
       .child(div().text_size(10.5).font_medium().text_color(t.dim).child(title))
@@ -198,6 +242,8 @@ export default class AppbarSettings extends View {
         .child(this.choiceRow(t, "pane_gaps", "Pane gaps", [["off", "Off"], ["4", "4"], ["8", "8"], ["12", "12"]], cx))
         .child(this.themeRow(t, cx))
         .child(this.widthRow(t, cx))
+        .child(this.zoomRow(t, cx))
+        .child(this.soundsRow(t, cx))
       : v_flex().px(2).py(6).text_size(11.5).text_color(t.dim).child("Reading settings…");
     return v_flex().id("appbar-settings").size_full().min_h(0).bg(t.popover).text_color(t.foreground)
       .child(h_flex().h(30).px(2).gap(6).items_center()

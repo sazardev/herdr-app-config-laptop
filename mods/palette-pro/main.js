@@ -22,7 +22,7 @@ const SHOWN = 12;
 const ROW_H = 32;
 const HEAD_H = 26;
 const LIST_H = SHOWN * ROW_H;
-const GROUPS = ["Recent", "Panel", "Tab", "Pane", "Space", "Layout", "Terminal", "Agent", "Window", "Mod", "App"];
+const GROUPS = ["Recent", "Panel", "Quick", "Tab", "Pane", "Space", "Layout", "Terminal", "Agent", "Window", "Mod", "App"];
 
 // Every right-sidebar panel of the Omarchy layout: [id, label, icon, words].
 const PANELS = [
@@ -43,6 +43,9 @@ const PANELS = [
   ["top", "Processes", "mods/top/icon.svg", "panel processes cpu memory kill"],
   ["services", "Services", "mods/services/icon.svg", "panel systemd units failed"],
   ["updates", "Updates", "mods/updates/icon.svg", "panel packages pacman updates"],
+  ["clipboard", "Clipboard", "mods/clipboard/icon.svg", "panel history copy paste"],
+  ["notes", "Notes", "mods/notes/icon.svg", "panel capture scratchpad memo"],
+  ["ai-usage", "AI usage", "mods/ai-usage/icon.svg", "panel claude limits quota usage"],
 ];
 
 // The palette's names for commands: [command, args, group, title, keywords].
@@ -178,6 +181,12 @@ function entries(mods = []) {
   for (const [id, label, icon, words] of PANELS) {
     list.push({ name: "layout.select", args: { stack: "panel-body", child: id }, group: "Panel", title: `Panel: ${label}`, words, icon });
   }
+  // One-tap setups for the way this machine works: a fresh space already
+  // running the agent, and the config popup.
+  for (const [agent, label] of [["opencode", "OpenCode"], ["claude", "Claude"], ["grok", "Grok"]]) {
+    list.push({ name: "space.new", args: { argv: [agent] }, group: "Quick", title: `New space: ${label}`, words: `quick supervised ${agent} agent workspace` });
+  }
+  list.push({ name: "mod.open", args: { name: "appbar-settings" }, group: "Quick", title: "Configure app bar & look", words: "settings config theme gaps zoom sounds panel width" });
   const shown = layouts();
   for (const l of shown) {
     const t = { main: "Herdr", terminals: "Terminals", win98: "Herdr 98" }[l] ?? l.charAt(0).toUpperCase() + l.slice(1);

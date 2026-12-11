@@ -37,14 +37,44 @@ All of these live in the right sidebar panel (`panel-body` in
 | `top` | Processes | Busiest programs by cpu/mem, two-click kill |
 | `services` | Services | Failed systemd units first, then running, expandable status |
 | `updates` | Updates | Pacman packages with a newer version |
+| `clipboard` | Clipboard | Omarchy clipboard history; click to copy back |
+| `notes` | Notes | One-line captures to `~/Notes/herdr/`, click to open |
+| `ai-usage` | AI usage | Claude plan windows from the local limits cache |
+| `vitals` | Vitals | CPU, memory, disk, network, battery, machines |
+| `github` | GitHub | Issues, PRs with checks, and CI runs (`gh`) |
+| `git-panel` | Git | Source control: stage, commit, sync, PRs, graph |
+| `docker` | Docker | Compact containers/images/volumes panel |
 
 The command palette is `mods/palette-pro` (its own copy of the frame
-palette, boosted with one-tap panel entries); `ctrl-shift-p` opens it.
+palette, boosted with one-tap panel entries and quick actions);
+`ctrl-shift-p` opens it.
 The Herdr themes are generated from the Omarchy Mecha Green palettes by
-`scripts/sync-omarchy-theme.py`.
+`scripts/sync-omarchy-theme.py`, and a systemd user service
+(`scripts/watch-omarchy-theme.sh`) reapplies them whenever the Omarchy
+theme changes.
 
 Plus `appbar-settings`, a popup (right-click the tab bar chevron) with radio
-options for which app bar buttons show.
+options for which app bar buttons show, pane gaps, theme, panel width,
+zoom and sounds.
+
+## Screenshots
+
+![Omarchy layout with the Docker Pro panel](docs/img/omarchy-docker-pro.jpg)
+
+![Vitals and Processes panels](docs/img/omarchy-vitals.jpg)
+
+## Reproducing this setup on a new machine
+
+```sh
+git clone https://github.com/sazardev/herdr-app-config-laptop
+cd herdr-app-config-laptop
+scripts/link.sh            # symlinks the config into ~/.config/herdr-app
+scripts/check-all.sh       # JSON, shared ui.js copies, every mod loads
+```
+
+`link.sh` keeps a backup of the previous home, never touches the
+machine-local `keys.json` (unless `--keys`) or the Cloudflare token,
+and installs the Omarchy theme watcher service.
 
 ## Documentation
 

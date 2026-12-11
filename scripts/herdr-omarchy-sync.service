@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep Herdr theme and wallpaper in step with Omarchy
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/Projects/herdr-app-config-laptop/scripts/watch-omarchy-theme.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

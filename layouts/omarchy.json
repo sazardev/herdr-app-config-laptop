@@ -464,6 +464,51 @@
         }
       ]
     },
+    "appbar_clipboard": {
+      "kind": "choice",
+      "label": "Panel: Clipboard",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "appbar_notes": {
+      "kind": "choice",
+      "label": "Panel: Notes",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "appbar_ai_usage": {
+      "kind": "choice",
+      "label": "Panel: AI usage",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
     "appbar_window_buttons": {
       "kind": "choice",
       "label": "Window buttons",
@@ -785,6 +830,27 @@
                           "type": "block",
                           "content": {
                             "mod": "updates"
+                          }
+                        },
+                        {
+                          "id": "clipboard",
+                          "type": "block",
+                          "content": {
+                            "mod": "clipboard"
+                          }
+                        },
+                        {
+                          "id": "notes",
+                          "type": "block",
+                          "content": {
+                            "mod": "notes"
+                          }
+                        },
+                        {
+                          "id": "ai-usage",
+                          "type": "block",
+                          "content": {
+                            "mod": "ai-usage"
                           }
                         }
                       ],

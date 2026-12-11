@@ -116,14 +116,36 @@ export default class SheetSide extends View {
         .children(spaceRows));
   }
 
-  agentList(t, narrow) {
+  filterChip(t, id, label, on, action) {
+    return h_flex().id(id).h(20).px(6).flex_none().items_center().rounded(4).text_size(10.5).cursor_pointer()
+      .when(on, (el) => el.bg(t.selected).text_color(t.foreground))
+      .when(!on, (el) => el.bg(t.hover).text_color(t.muted).hover((s) => s.bg(t.selected).text_color(t.foreground)))
+      .on_click(action).child(label);
+  }
+
+  agentList(t, narrow, cx) {
+    const all = agents();
+    const counts = { blocked: 0, working: 0, idle: 0 };
+    for (const a of all) counts[a.status === "done" ? "idle" : a.status in counts ? a.status : "idle"]++;
+    const filter = narrow ? "all" : (this.agentFilter ?? "all");
+    const chip = (value, label) => this.filterChip(t, `agent-filter-${value}`, label, filter === value, (_e, c) => {
+      this.agentFilter = value;
+      c.notify();
+    });
     return v_flex().size_full().min_h(0).text_size(12.5)
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t), agents().some(a => a.status === "blocked") && groupedBySpace() ? 24 : 8).mx(8).mt(2)))
+      .when(!narrow && all.length > 1, el => el.child(h_flex().flex_none().px(8).pb(4).gap(4).items_center()
+        .child(chip("all", `All ${all.length}`))
+        .child(chip("blocked", `Blocked ${counts.blocked}`))
+        .child(chip("working", `Working ${counts.working}`))
+        .child(chip("idle", `Idle ${counts.idle}`))))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")
         .child("Agents show up here once they report their status.")))
+      .when(!narrow && filter !== "all" && counts[filter] === 0, el => el.child(div().px(16).py(2).text_size(12).text_color(t.dim)
+        .child(`No ${filter} agents.`)))
       .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8)
-        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)))
+        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow, filter)))
       .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
         .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
           .on_click(toggleSidebar).child("»"))));
